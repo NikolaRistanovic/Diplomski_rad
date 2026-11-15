@@ -332,6 +332,78 @@ PROTECTION je povezan na kolo za zastitu od prenapona izlaza i kratko je spojen 
 
 \pagebreak
 
+\subsection{Prenaponska zastita}
+
+Tokom rada na projektu usred nemara ili lose procene cesto dolazi do nepredvidjenih ishoda. Ovaj projekat nije bio izuzetak. \\
+Naime tokom stress-testa Boost konvertora dogodio se interesantan failiure-mode, schottky dioda izmedju drejna MOSFET-a
+i izlaznog kondenzatora(D1 u tom trenutku drugacija od trenutne), na svojim krajevima je dostigla inverzni napon veci od dozvoljenog(40V).
+
+Pretpostavka je da u trenutku provodjenja M1, sa izlaznim naponom koji je u tom trenutku bio 50V, nakon par perioda doslo je do
+trajnog proboja diode, sto je posle i ustanovljeno merenjem.\\
+Nakon proboja nije zapazen dim ili tragovi termickog ostecenja.
+
+Neposredno nakon proboja, ulazna struja konvertora pada na $I_{in} \approx 0A$,
+ sto sugerise da usled proboja diode MOSFET M1 ipak nije probio, sto nije failiure-mode koji se desava kod MOSFET-a u ovakvim okolnostima.
+Daljim merenjem uspostavilo se da je MOSFET driver takodje stradao tokom odkaza, radna predpostavka je da je prilikom
+ukljucivanja MOSFET-a, neposredno nakon proboja diode doslo do praznjenja ogromne struje, koja je kroz kapacitivnost $Cgd$ dosla do
+drajvera, time ne ostetivsi sam tranzistor, za koji je ustanovljeno da ne prikazuje poremecaje u radu.
+
+\vspace{1cm}
+
+\noindent
+Poucen ovom greskom implementirana je prenaponska zastita.
+\begin{figure}[H]
+    \begin{center}
+        \includegraphics[width=0.5\textwidth]{Resources/PDFs/Power.pdf}
+        \caption{Sema kola za prenaponsku zastitu}
+        \label{schematic:OvervoltageProt}
+    \end{center}
+\end{figure}
+
+Prenaponska zastita zasniva se na NE555, izabran zbog cinjenice da ima 2 koparatora sa fiksnim naponima poredjenja
+ciji su izlazi povezani na interni SR latch.
+Sa seme se vidi da je izlazni napon preko naponskog razdelnika doveden na ``treshold'' integrisanog kola, 
+prelaskom preko praga napona, latch prelazi u stanje :
+\begin{itemize}
+    \item ``Out''  na niskom naponskom nivou, cime se LE Dioda ukljucuje signalizirajuci otkazno stanje
+    \item ``Out''  kroz naponski razdelnik mikrokontroleru saopstava otkaz
+    \item ``Discharge''  pin (Open collector) provodi, ulaz MOSFET drajvera je primoran na nulti naponski nivo 
+\end{itemize}
+Ovime je kolo osigurano od daljeg porasta izlzanog napona.
+
+Iz ovog stanja se moze izaci pritiskanjem tastera na ploci ili 
+povlacenjem ``PROTECTION\_RESET'' pina na nizak naponski nivo.\\
+Ova radnja treba biti kratkotrajna, buduci da komparator povezan na ``triger'' ima veci prioritet od komparatora ``tresholda'',
+i prilikom toga zastita ne bi vrsila svoju svrhu.
+
+\vspace{1cm}
+
+Napon praga je dat kao 
+\begin{equation}
+    V_{tresh} = \frac{2}{3}V_{cc}
+\end{equation}
+
+za konkretan slucaj $V_{cc} = 5V$
+
+\begin{equation}
+    V_{tresh} = \frac{2}{3}5V = 3.33V
+\end{equation}
+
+zajedno sa naponskim razdelnikom dolazimo do maksimalnog napona $V_{outMax}$
+
+\begin{equation}
+    V_{outMax} = \frac{R_{14}+R_{15}}{R_{15}}V_{tresh} = \frac{100k\Omega+10k\Omega}{10k\Omega}3.33V \approx 36.6V
+\end{equation}
+
+Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
+
+
+
+
+
+
+\pagebreak
+
 \subsection{Akvizicija}
 \label{sec:aqui}
 
@@ -370,7 +442,7 @@ PROTECTION je povezan na kolo za zastitu od prenapona izlaza i kratko je spojen 
         \centering
         \includegraphics[width=\linewidth]{Resources/Images/Board_Back.jpg}
         \caption{Zadnja strana ploce}
-        \label{plot:Board_back}
+        \label{img:Board_back}
     \end{minipage}
     
 
