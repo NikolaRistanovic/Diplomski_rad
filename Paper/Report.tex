@@ -39,7 +39,7 @@
 \floatname{algorithm}{Algoritam}				%% Преводи наслов "Algorithm" -> "Алгоритам"
 
 \usepackage[Symbolsmallscale]{upgreek}  %% Пакет за усправна грчка слова
-\usepackage{indentfirst}				%% Увлачење првог пасуса
+% \usepackage{indentfirst}				%% Увлачење првог пасуса
 
 % \usepackage[backend=biber, style=numeric, sorting=none]{biblatex} %% Модеран начин вођења библиографије
 % \addbibresource{literatura.bib}         %% Фајл са референцама (BibTeX/biblatex формат), треба га направити одвојено
@@ -107,13 +107,13 @@
 % користити и у другим околностима, али овде се показује нарочито користан. У суштини представља LaTeX 
 % поддокумент (са неким ограничењима), назначене ширине
 \noindent
-\begin{minipage}{0.5\textwidth}
+\begin{minipage}{0.49\textwidth}
     \large
     Kandidat: \\ 
     Nikola Ristanović, \\ br. indeksa 2022/0469
 \end{minipage}
 %
-\begin{minipage}{0.5\textwidth}
+\begin{minipage}{0.49\textwidth}
     \large
     \begin{flushright} % Околина поравнава текст уз десну ивицу. 
         Mentor: \\
@@ -138,17 +138,17 @@
 
 
 \begin{abstract}
-    Izrada ovog diplomskig rada nažalost i dalje traje, većim delom zbog izražene neodlučnosti u domenu odabira komponenata i gabarita koje bi trebalo postići,\\
+    Izrada ovog diplomskig rada nažalost i dalje traje, većim delom zbog izražene neodlučnosti u domenu odabira komponenata i gabarita koje bi trebalo postići,
      a da i dalje postignu dovoljno dobre rezultate za potrebu testiranja i kvaliteta diplomskog rada.
     
     \vspace{1cm}
     
     With that in mind - Trenutno stanje je sledece:
     \begin{itemize}
-        \item Sve komponente prikazane na semi \ref{schematic} su zalemljene na pertinaksu \ref{fig}
+        \item Sve komponente prikazane na semi (sekcija \ref{app:C}) su zalemljene na pertinaksu (sekcija \ref{app:B})
         \item Prilikom rada DC-DC konvertora dobijaju se ocekivani oblici napona i struja \ref{plot:Converter_Cycle_V&I}
         \item HAL za mikrokontroler je uredjen i testiran
-        \item Kod za mikrokontroler jos nije odkucan, o tome ce biti reci posle
+        \item Kod za mikrokontroler jos nije otkucan, o tome ce biti reci posle
         \item Pristupi koji dolaze do mikrokontrolera se ponasaju kao sto je zamisljeno
     \end{itemize}
     
@@ -210,7 +210,7 @@ Idejni gabariti su bili:
 \end{figure}
 
 Vrednost otpornosti kalema L1 \ref{img:Inductor} sa seme je procena, buduci da nisam imao nacin da je izmerim. Kalem nazivno ima maksimalnu struju od 3A,
-stvarna struja zasicenja moze da se izmeri ako bi doprinela radu.
+stvarna struja zasicenja jezgra moze da se izmeri ako bi doprinela radu.
 
 
 \noindent
@@ -219,7 +219,7 @@ Ulazni i izlazni filter kondenzaori imaju napon proboja od 63V.
 
 \noindent
 \href{https://www.st.com/en/diodes-and-rectifiers/stps2h100.html}{Dioda D1} ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A
-Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima ce biti vise reci u \ref{sec:Akvizicija}
+Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima ce biti vise reci u sekciji \ref{sec:aqui}
 
 \vspace{1cm}
 
@@ -229,39 +229,146 @@ Na osnovu grafika struje kalema(napona na R1) i napona kalema L1, dolazi se do p
 Koji je potencijalni metod merenja struje u ovom slucaju, a kojim nebi dolazili do znacajnog preslikavanja napona na kalemu L1?
 
 
-\newpage
+\pagebreak
+
+
+\subsection{MOSFET Driver}
+
+Tokom izrade projekta prvobitna ideja je bila izbegavanje koriscenja MOSFET Drajvera. 
+Potencijalno resenje je bilo upodreba N-Channel MOSFET-a sa niskim naponom provodjenja(odatle ideja za IRLZ44N),
+gde je 
+\begin{equation}
+    \label{eq:vto}
+    V_{to} \approx 1.5V
+\end{equation}
+
+Nazalost, citajuci datasheet i merenjem kapacitivnosti Cgs MOSFET-a pod opterecenjem, cime se u merenje ukljucila i 
+milerova kapacitinvost, dolazimo do kapacitivnosti 
+\begin{equation}
+    \label{eq:cgs}
+    C_{gs} \approx 14nF
+\end{equation}
+, sto in hindsight ima smisla zbog pakovanja, maksimalne snage i struje MOSFET-a.
+
+
+
+Idealni tranzient prilikom promene stanja stranzistora bi trebao da traje
+
+\begin{equation}
+    t_{tran} < 0.02t_s
+\end{equation}
+
+to jest
+
+\begin{equation}
+    \label{eq:ttran}
+    t_{tran} < 200ns
+\end{equation}
+
+odakle se maksimalna redna otpornost gejta dobija iz
+\begin{equation}
+    t_{trans} = 3R_{ser}C_{gs}
+\end{equation}
+
+gde se koriste 3RC konstante zbog napajanja drajvera od 12V i jednacine \ref{eq:vto}.
+
+\begin{equation}
+    \label{eq:rser}
+    R_{ser} = \frac{t_{trans}}{3C_{gs}}
+\end{equation}
+
+Odavde, nakon sto se uvrste jednacine \ref{eq:ttran} i \ref{eq:cgs}, dobijamo
+
+\begin{equation}
+    R_{ser} = 4.7\Omega
+\end{equation}
+
+Sto predstavlja odpornost mnogo manju nego sto je moguce bezbedno postici sa GPIO mikrokontrolera.\\
+With this in mind, nazalost je neophodno koriscenje dedicated Drajvera
+
+\pagebreak
+
+\subsection{Driver IR2121}
+
+Na narednoj slici nalazi se elektricna sema N-Channel MOSFET drajvera sa propratnim elementima
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Resources/PDFs/Driver.pdf}
+\end{figure}
+
+Za pocetak \hyperlink{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
+ima mogucnost strujne zastite povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zastite $V_{th} = 230mV$,
+sa gledista drejna prividni $R_{ds}$ MOSFET-a bi se znacajno povecao buduci da je ova zastita zamislena za MOSFET tranzistore sa Kelvin Source pinom.\\
+Imajuci ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zastita onesposobljena.
+
+
+Vrednost gate otpornika $R_3$ je odredjena bez nekog dobrog razloga i eventualno bi trebala da se poveca,
+kako bi se smanio Q faktor sprege driver gate, buduci da trenuci prekidanja proizvode izrazen \textit{"Ground bounce"} 
+cak i kada je drejn MOSFET-a rasterecen.
+
+Na semi, kalem $L_3$ predstavlja prigusnicu koja je postavjena zbog veoma izracenih kondukcionih smetnji 
+koje proizvodi drajver u toku prekidanja, dovoljne da znacajno otezaju merenje napona u kolu.\\
+Takodje zabelezene su i (u odnosu na ostatak kola) velike radiacione smetnje u vidu magnetnog polja u blizini drajvera.
+Ove smetnje se preslikavaju na okolne napone koje ce posle biti merene velicine od strane AD konvertora mikrokontrolera.
+O ovom problemu ce se diskutovati kasnije u izvestaju.
+
+Buduci da je koriscen logic-level tranzistor proces iskljucivanja MOSFET-a je mnogo sporiji od ukljucivanja.
+
+
+\begin{center}
+    Pitanje: Svestan sam da bi izrada stampane ploce sa ground layer-om
+     i koriscenje SMD komonenti ublaziti smetnje.\\
+    Koliko je opravdano krenuti u izradu 
+    buduci da je dizajn u vidu hardvera gotov?
+\end{center}
+
+MCU\_PWM je povezan na mikrokontroler, zbog prisustva jumper-a,
+ uklanjanjem istog predstavlja pogodno mesto za generator signala prilikom ispitivanja uz zadrzavanje zastite od prenapona.\\
+PROTECTION je povezan na kolo za zastitu od prenapona izlaza i kratko je spojen sa nultim potencijalom u koliko do prenapona dodje.
+
+
+
+
+\pagebreak
+
+\subsection{Akvizicija}
+\label{sec:aqui}
+
 
 
 \section{Merenja}
 
-\textit{Metode koje su koriscene za merenje ce biti obradjene u \hyperref[app:A]{Appendix A}}
+\textit{Metode koje su koriscene za merenje ce biti obradjene u sekciji \ref{app:A}}
 
-\begin{figure}[h]
+\begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Resources/Plots/ForSafeKeeping.png}
     \caption{Vremenski oblici struja i napona u konvertoru}
     \label{plot:Converter_Cycle_V&I}
 \end{figure}
 
+\pagebreak
 
 \section{Appendix A}
 \label{app:A}
 
 \pagebreak
+
 \section{Appendix B}
 \label{app:B}
-\begin{figure}[th]
+\begin{figure}[H]
     \centering
     \begin{minipage}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Resources/Images/Board_Front.jpeg}
+        \includegraphics[width=\linewidth]{Resources/Images/Board_Front.jpg}
         \caption{Prednja strana ploce}
         \label{img:Board_Front}
     \end{minipage}
     \hfill
     \begin{minipage}{0.48\textwidth}
         \centering
-        \includegraphics[width=\linewidth]{Resources/Images/Board_back.jpeg}
+        \includegraphics[width=\linewidth]{Resources/Images/Board_Back.jpg}
         \caption{Zadnja strana ploce}
         \label{plot:Board_back}
     \end{minipage}
