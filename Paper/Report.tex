@@ -204,7 +204,7 @@ Idejni gabariti su bili:
 
 \begin{figure}[h]
     \centering
-    \includegraphics[width=\textwidth]{Resources/PDFs/PowerA.pdf}
+    \includegraphics[width=\textwidth]{Resources/PDFs/BoostMain.pdf}
     \caption{Elektricna sema boost konvertora}
     \label{schematic:Boost}
 \end{figure}
@@ -354,7 +354,7 @@ drajvera, time ne ostetivsi sam tranzistor, za koji je ustanovljeno da ne prikaz
 Poucen ovom greskom implementirana je prenaponska zastita.
 \begin{figure}[H]
     \begin{center}
-        \includegraphics[width=0.5\textwidth]{Resources/PDFs/Power.pdf}
+        \includegraphics[width=0.5\textwidth]{Resources/PDFs/Protection.pdf}
         \caption{Sema kola za prenaponsku zastitu}
         \label{schematic:OvervoltageProt}
     \end{center}
@@ -407,7 +407,91 @@ Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
 \subsection{Akvizicija}
 \label{sec:aqui}
 
+Za potrebe ocitavanja struja i napona na ulazu i izlazu konvertora implementirana su integrisana kola 
+\hyperlink{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{ACS712} sa slike \ref{schematic:Boost},
+ kao i naponski razdelnici sa slike \ref{schematic:Divider}
 
+\vspace{1cm}
+
+U obzir treba uzeti da AD konvertor mikrokontrolea koriscenog u radu podrzava maksimalni napon od 3.3V, 
+pri cemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponasanje je kratko opisano na sajtu proizvodjaca, uz ozbiljnije kritike nanezavisnim forumima}  
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.5\textwidth]{Resources/PDFs/Divider.pdf}
+    \caption{Sema razdelnika za merenje ulaznog i izlaznog napona}
+    \label{schematic:Divider}
+\end{figure}
+
+\subsubsection{Akvizicija struje}
+
+Integrisano kolo kojim se u ovom projektu mere ulazna i izlazna struja spada u kategoriju Hall effect strujnih senzora,
+koji je izabran buduci da ne dodaje otpornost u granu kola u jojoj se nalazi, a konkretan senzor je odabran zbog niskog
+ napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima bias od $V_{cc}/2$, sto olaksava rad buduci da je minimalni napon izlaza 0V.
+
+Izlazni napon je doveden na naponski razdelnik kako bi se doveo na opseg AD konvertora mikrokontrolera.
+
+Kondenzatori na Filter pinu IC, C3 i C4, zajedno sa unutrasnjom otpornoscu unutar signalnog puta IC,
+ unose pol u prenosnu karakteristiku senzora, cime prave jednopolni RC filter.
+Granicna ucestanost nastalog filtra je
+\begin{equation}
+    R_{f(int)} = 1.7k\Omega
+\end{equation} 
+\begin{equation}
+    C_{filter} = 10nF
+\end{equation}
+\begin{equation}
+    f_{pass} = \frac{1}{2\pi R_{f(int)} C_{filter}} = 9.36kHz = 58.82\frac{krad}{s}
+\end{equation}
+
+Osetljivost (Trasrezistansa) senzora je u datasheet-u data kao
+\begin{equation}
+    R_{sens} = 185\frac{mV}{A} 
+\end{equation}
+
+Naponski razdelnik takodje unosi pojacanje koje umanjuje prividnu osetljivost senzora
+\begin{equation}
+    A_div = \frac{R_x}{R_x + R_y} = \frac{1.8k\Omega}{1k\Omega + 1.8k\Omega} = 0.64
+\end{equation}
+
+Cime je konacna prenosna funkcija $H_{Isens}(s)$
+
+\begin{equation}
+    H_{Isens}(s) = \frac{0.118}{s + 58.82*10^3}
+\end{equation}
+
+\subsubsection{Akvizicija napona}
+
+Skaliranje napona na nivo kompatibilan sa AD konvertorom mikrokontrolera je implementirano je 
+naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zastite od tranzienata i 
+uklanjanje visokofrekventnog suma.
+
+Pod predpostavnkom da je napon ispod maksimalnog dozvoljenog
+
+\begin{equation}
+    V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10k\Omega + 1k\Omega}{1k\Omega}3V = 33V
+\end{equation}
+
+tevenenovom teoremom, dobijamo otpornost koja figurise u jednacini RC filtera koji se ovde formira,
+
+\begin{equation}
+    R_{eq} = R_4||R_5 = 909\Omega
+\end{equation}
+
+gde je granicna ucestanost filtra
+
+\begin{equation}
+    f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = 17.5kHz = 110.01\frac{krad}{s}
+\end{equation}
+
+Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
+\begin{equation}
+    H_{Vsens}(s) = \frac{0.09}{s + 110.01*10^3}
+\end{equation}
+
+
+
+\pagebreak
 
 \section{Merenja}
 
@@ -455,14 +539,14 @@ Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
     \section{Appendix C}
     \label{app:C}
         \begin{center}
-            \includegraphics[width=\linewidth]{Resources/PDFs/PowerA.pdf}
+            \includegraphics[width=\linewidth]{Resources/PDFs/BoostMain.pdf}
         \end{center}
         \begin{center}
-            \includegraphics[width=0.45\linewidth]{Resources/PDFs/Power.pdf}
+            \includegraphics[width=0.45\linewidth]{Resources/PDFs/Protection.pdf}
             \includegraphics[width=0.45\linewidth]{Resources/PDFs/Driver.pdf}
         \end{center}
         \begin{center}
-            \includegraphics[width=0.4\linewidth]{Resources/PDFs/Clipping.pdf}
+            \includegraphics[width=0.4\linewidth]{Resources/PDFs/Divider.pdf}
             \includegraphics[width=0.4\linewidth]{Resources/PDFs/MCU.pdf}
         \end{center}
         \begin{center}
