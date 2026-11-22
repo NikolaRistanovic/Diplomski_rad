@@ -295,6 +295,8 @@ Na narednoj slici nalazi se elektricna sema N-Channel MOSFET drajvera sa proprat
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.7\textwidth]{Resources/PDFs/Driver.pdf}
+    \caption{Elektricna sema gate driver-a}
+    \label{schematic:Driver}
 \end{figure}
 
 Za pocetak \hyperlink{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
@@ -393,6 +395,7 @@ zajedno sa naponskim razdelnikom dolazimo do maksimalnog napona $V_{outMax}$
 
 \begin{equation}
     V_{outMax} = \frac{R_{14}+R_{15}}{R_{15}}V_{tresh} = \frac{100k\Omega+10k\Omega}{10k\Omega}3.33V \approx 36.6V
+    \label{eq:VoutMax}
 \end{equation}
 
 Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
@@ -454,10 +457,10 @@ Naponski razdelnik takodje unosi pojacanje koje umanjuje prividnu osetljivost se
     A_div = \frac{R_x}{R_x + R_y} = \frac{1.8k\Omega}{1k\Omega + 1.8k\Omega} = 0.64
 \end{equation}
 
-Cime je konacna prenosna funkcija $H_{Isens}(s)$
+Cime je konacna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
 
 \begin{equation}
-    H_{Isens}(s) = \frac{0.118}{s + 58.82*10^3}
+    H_{Isens}(s) = \frac{0.118 * 58.82*10^3}{s + 58.82*10^3} = \frac{6.94 *10^3}{s + 58.82*10^3}
 \end{equation}
 
 \subsubsection{Akvizicija napona}
@@ -486,7 +489,7 @@ gde je granicna ucestanost filtra
 
 Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 \begin{equation}
-    H_{Vsens}(s) = \frac{0.09}{s + 110.01*10^3}
+    H_{Vsens}(s) = \frac{0.09 * 110.01*10^3}{s + 110.01*10^3} = \frac{9.9 * 10^3}{s + 110.01*10^3}
 \end{equation}
 
 
@@ -495,7 +498,18 @@ Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 
 \section{Merenja}
 
+\subsection{Vremsenski oblici}
+
 \textit{Metode koje su koriscene za merenje ce biti obradjene u sekciji \ref{app:A}}
+
+\vspace{0.5cm}
+
+Na grafiku \ref{plot:Converter_Cycle_V&I} vide se naponi i struje tokom 2 periode rada konvertora, 
+za ulazni napon $V_{in} = 12V$, izlaznu struju $I_{out} = 100mA$, i period ispunjenosti $D = 50\%$
+
+Vremenski oblici struja i napona imaju ocekivane teoretske karakteristike obradjene na \textit{13E043EE},
+ uz realne realne efekte poput pada napona usled provodjenja diode D1.
+
 
 \begin{figure}[H]
     \centering
@@ -503,6 +517,52 @@ Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
     \caption{Vremenski oblici struja i napona u konvertoru}
     \label{plot:Converter_Cycle_V&I}
 \end{figure}
+
+Shunt otpornik R1 iskazuje parazitnu induktivnost vecu nego ocekivanu za 
+tehnologiju izrade (1-3nH)
+ i time se prilikom merenja struje presliikava napon na kalemu L1.
+
+Ocekivani napon na otporniku R1 se dobija kao
+
+\begin{equation}
+    V_{R1} = R_1I_L + \frac{L_{R1}}{L_1}V_{L1} + V_{n}
+\end{equation}
+
+gde je $V_n$ slucajna promenljiva koja predstavlja sum.
+
+Fitovanjem koeficienata dolazi se do
+\begin{equation}
+    k = \frac{L_{R1}}{L_1}V_{L1} = 142.16*10^{-6}
+\end{equation}
+
+iz cega je procenjenja vrednost $L_{R1}$
+
+\begin{equation}
+    L_{R1} = k L_1 \approx 46.91nH
+\end{equation}
+
+\pagebreak
+
+\subsection{Staticka karakteristika konvertora}
+
+Na sledecoj slici se vidi zavisnost izlaznog napona od koeficienta ispunjenost i izlazne struje
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/Plots/plotVout.pdf}
+    \caption{Zavisnost izlaznog napona od izlazne struje i koeficienta ispunjenosti periode}
+    \label{plot:Vout_D}
+\end{figure}
+
+Linija obelezena kao ``ideal'' predstavlja idealni prenosni odnos konvertora u kontinualnom rezimu rada 
+pomnozen sa ulaznim naponom konvertora 
+\begin{equation}
+    V_{out} = M(D)V_{in} = \frac{1}{1-D}V_{in}
+\end{equation}
+
+Kao sto je vec pomenuto, za izlazni napon veci od $VoutMax = 36.6V$ iz jednacine \ref{eq:VoutMax}, 
+prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabelezen. 
+
 
 \pagebreak
 
