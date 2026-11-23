@@ -209,7 +209,14 @@ Idejni gabariti su bili:
     \label{schematic:Boost}
 \end{figure}
 
-Vrednost otpornosti kalema L1 \ref{img:Inductor} sa seme je procena, buduci da nisam imao nacin da je izmerim. Kalem nazivno ima maksimalnu struju od 3A,
+Vrednost otpornosti kalema L1 sa seme je procena, vrednost izmerena laboratoriskim napajenjem je 
+\begin{equation}
+    R_L = \frac{V_{meas} - V_{short}}{I_{meas}} = \frac{34mV - 15mV}{1A} \approx 19m\Omega 
+\end{equation}
+gde je $V_{short}$ napon na napajanju u kratkom spoju sa strujom postavljenom na $I_{meas} = 1A$, i $V_{meas}$ 
+napon izmeren kada je u kolo dodat kalem, sa istom strujom napajanja.
+
+Kalem nazivno ima maksimalnu struju od 3A,
 stvarna struja zasicenja jezgra moze da se izmeri ako bi doprinela radu.
 
 
@@ -225,7 +232,7 @@ Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima c
 
 Jedno od velikih pitanja je sledece:"Kolika je procenjena vrednost paraztne induktivnosti \textbf{Metal-film} otpornika",
  buduci da od referenci koje sam upseo da nadjem - zbog tehnologije izrade trebalo bi da bude reda velicina nH. 
-Na osnovu grafika struje kalema(napona na R1) i napona kalema L1, dolazi se do procenjenje vrednosti od ~500nH.
+Na osnovu grafika struje kalema(napona na R1) i napona kalema L1, dolazi se do procenjenje vrednosti od ~50nH.
 Koji je potencijalni metod merenja struje u ovom slucaju, a kojim nebi dolazili do znacajnog preslikavanja napona na kalemu L1?
 
 
@@ -299,7 +306,7 @@ Na narednoj slici nalazi se elektricna sema N-Channel MOSFET drajvera sa proprat
     \label{schematic:Driver}
 \end{figure}
 
-Za pocetak \hyperlink{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
+Za pocetak \href{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
 ima mogucnost strujne zastite povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zastite $V_{th} = 230mV$,
 sa gledista drejna prividni $R_{ds}$ MOSFET-a bi se znacajno povecao buduci da je ova zastita zamislena za MOSFET tranzistore sa Kelvin Source pinom.\\
 Imajuci ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zastita onesposobljena.
@@ -411,7 +418,7 @@ Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
 \label{sec:aqui}
 
 Za potrebe ocitavanja struja i napona na ulazu i izlazu konvertora implementirana su integrisana kola 
-\hyperlink{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{ACS712} sa slike \ref{schematic:Boost},
+\href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{ACS712} sa slike \ref{schematic:Boost},
  kao i naponski razdelnici sa slike \ref{schematic:Divider}
 
 \vspace{1cm}
@@ -560,18 +567,109 @@ pomnozen sa ulaznim naponom konvertora
     V_{out} = M(D)V_{in} = \frac{1}{1-D}V_{in}
 \end{equation}
 
-Kao sto je vec pomenuto, za izlazni napon veci od $VoutMax = 36.6V$ iz jednacine \ref{eq:VoutMax}, 
+Kao sto je vec pomenuto, za izlazni napon veci od $V_{outMax} = 36.6V$ iz jednacine \ref{eq:VoutMax}, 
 prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabelezen. 
 
 
 \pagebreak
 
-\section{Appendix A}
-\label{app:A}
+\section{Softver}
+
+U ovom delu izvesaja komentarise se o elementima koji jos nisu implementirani,
+buduci da bih radije sacekao sugestije.
+
+\subsection{MCU}
+
+Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) koji je odabran za izradu ovog projekta je odabran iskljucivo zbog visokog radnog takta,
+buduci da je osnovna ideja bila da konvertor ima ucestanost prekidanja od $f_s = 100kHz$, i pritom da se sirina ispunjenosti 
+ima rezoluciju od minimalno 8 bita odakle je minimalni takt
+\begin{equation}
+    f_clk > 100kHz * 2^8 = 25.6MHz
+\end{equation}
+
+sto osnovne Arduino plocice zasnovane na Atmega328p, ne zadovoljavaju.
+
+\vspace{0.5cm}
+
+Mikrokontroler poseduje 2 SAR AD konvertora, sa nazivnom rezolucijom od 12 bita, koji su zajedno multipleksirani na 20 fizickih pinova.
+Na osnovu prepouka iz datasheeta svi naponi se mere sa prvog AD konvertora, 
+zbog eventualne interferencije sa RF modulima unutar samog integrisanog kola.
+
+\vspace{0.5cm}
+
+PWM je na mikrokontroleru implementiran kroz \textbf{M}otor\textbf{C}ontrol\textbf{PWM} periferiju, 
+buduci da su jednostavni hardverski tajmeri zauzeti, podesavanje registara za ovu periferiju 
+je veoma kompleksno tako da se o tome nece govoriti u ovom trenutku\footnote{Boilerplate kod se nalazi unutar GitHub repozitorijuma}.
+
+\subsection{Algoritam}
+
+Ovo je najveca odluka koja jos nije doneta, i nju sledi pitanje:
+\begin{center}
+    Da li je dovoljo implementirati samo Hill-Climb algoritam?
+\end{center}
+Kao sto je to uradjeno u referentom radu?\footnote{MAXIMUM POWER POINT TRACKING
+CONTROL SYSTEM OF
+PHOTOVOLTAIC MODULE USING FREE
+SOFTWARE AND STANDARD
+LABORATORY EQUIPMENT, Vladan Lazarević, Milan Bjelica, Predrag Pejović}
+
+\vspace{1cm}
+
+Buduci da ovo predstavlja nelnearni sistem upravljanja, 
+da li je osnovana predpotavka da tumacenje prenosne funkcije samog konvertora nema smisla, 
+osim u vidu merenja vremena ustaljenja izlaza?
+
+Nije mi ostalo zapisamo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$
+
+Takodje kalem L1 je lako zamenljiv buduci da su na njega zaljemljeni pin headeri, 
+tako da se induktivnost moze smanjiti radi brzeg odziva sistema.
+
+
+
+
+
+
+
 
 \pagebreak
 
-\section{Appendix B}
+\section{Appendix A - Metode merenja}
+\label{app:A}
+
+Metode merenja se zansivaju na 2 biblioteke koje je autor kreirao zajedno sa kolegama,
+ koje ce blagovremeno imati svoj GitHub repo -- DCD-DAQ i Siggen\_driver.
+
+Biblioteke su referencirane u vise python fajlova unutar repozitorijuma, pomogle su prilikom unattended merenja i 
+prikupljanja frekvencijskih karakteristika i vremenskih oblika signala.
+
+\begin{center}
+    \bf
+    Svi matplotlib plotovi su generisani na osnovu prikupljanja rezultata sa osciloskopa
+\end{center}
+
+\subsection{Multi wave diagrami}
+
+Buduci da se kreiranom bibliotekom dobijaju uredjeni odbirci sa osciloskopa, lako je poravnati ih unutar numpy-a,
+naravno pod predpostavkom da se radi od periodicnim pobudama.
+
+Tokom razvoja, inicijalna ideja je bila sinhronizacija osciloskopa i generatora signala pomocu ``EXT trigger'' 
+kanala na osciloskopu, ali se ispostavilo da je podrhtavanje tacke odabiranja tog 
+kanala bilo suvise veliko za brzinu merenja koja je ovde bila potrebna $t_{jitterTrig} \approx 200ns$
+
+Problem je resen tako sto je kanal 2 osciloskopa povezan na trigger/sync generatora signala, i time garantovao mnogo bolje poravnanje $t_{jitterCH2} < 20ns$.
+
+Nakon sto je merenje nekog cvora zavrseno, sakupljeni odbirci se cuvaju prelazi se na sledeci cvor, sve dok sva merenja ne budu zavrsena.
+Skripta na kraju sva merenja cuva unutar \textit{\textbf{.npy}} fajla kao matricu dimenzija $N_{nodes} X M_{samples}$.\footnote{Detanjnije se moze videti unutar repoa, 
+Diplomski\_rad/Python\_scripts/Measuring\_DCDC/acqureMulti.py}
+
+\vspace{1cm}
+
+Na ovaj nacin je napravljen grafik \ref{plot:Converter_Cycle_V&I}.
+
+
+\pagebreak
+
+\section{Appendix B - Izvedba na pertinaksu}
 \label{app:B}
 \begin{figure}[H]
     \centering
@@ -596,7 +694,7 @@ prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabele
 \pagebreak
 
 % \begin{figure}[h]
-    \section{Appendix C}
+    \section{Appendix C - Schematic overview}
     \label{app:C}
         \begin{center}
             \includegraphics[width=\linewidth]{Resources/PDFs/BoostMain.pdf}
