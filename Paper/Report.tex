@@ -146,7 +146,7 @@
     With that in mind - trenutno stanje je sledeće:
     \begin{itemize}
         \item Sve komponente prikazane na šemi (sekcija \ref{app:C}) su zalemljene na pertinaksu (sekcija \ref{app:B})
-        \item Prilikom rada DC-DC konvertora dobijaju se očekivani oblici napona i struja \ref{plot:Converter_Cycle_V&I}
+        \item Prilikom rada DC-DC konvertora dobijaju se očekivani oblici napona i struja slika \ref{plot:Converter_Cycle_V&I}
         \item HAL za mikrokontroler je uređen i testiran
         \item Kod za mikrokontroler još nije otkucan, o tome ce biti reči posle
         \item Pristupi koji dolaze do mikrokontrolera se ponašaju kao sto je zamišljeno
@@ -423,8 +423,8 @@ Za potrebe očitavanja struja i napona na ulazu i izlazu konvertora implementira
 
 \vspace{1cm}
 
-U obzir treba uzeti da AD konvertor mikrokontrolea korišćenog u radu podržava maksimalni napon od 3.3V, 
-pri čemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponasanje je kratko opisano na sajtu proizvođača, uz ozbiljnije kritike na nezavisnim forumima}  
+U obzir treba uzeti da AD konvertor mikrokontrolera korišćenog u radu podržava maksimalni napon od 3.3V, 
+pri čemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponašanje je kratko opisano na sajtu proizvođača, uz ozbiljnije kritike na nezavisnim forumima}  
 
 \begin{figure}[H]
     \centering
@@ -454,7 +454,7 @@ Granična učestanost nastalog filtera je
     f_{pass} = \frac{1}{2\pi R_{f(int)} C_{filter}} = 9.36kHz = 58.82\frac{krad}{s}
 \end{equation}
 
-Osetljivost (Trasrezistansa) senzora je u datasheet-u data kao
+Osetljivost (Transrezistansa) senzora je u datasheet-u data kao
 \begin{equation}
     R_{sens} = 185\frac{mV}{A} 
 \end{equation}
@@ -464,7 +464,7 @@ Naponski razdelnik takođe unosi pojačanje koje umanjuje prividnu osetljivost s
     A_div = \frac{R_x}{R_x + R_y} = \frac{1.8k\Omega}{1k\Omega + 1.8k\Omega} = 0.64
 \end{equation}
 
-Čime je konačna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
+čime je konačna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
 
 \begin{equation}
     H_{Isens}(s) = \frac{0.118 * 58.82*10^3}{s + 58.82*10^3} = \frac{6.94 *10^3}{s + 58.82*10^3}
@@ -472,17 +472,17 @@ Naponski razdelnik takođe unosi pojačanje koje umanjuje prividnu osetljivost s
 
 \subsubsection{Akvizicija napona}
 
-Skaliranje napona na nivo kompatibilan sa AD konvertorom mikrokontrolera je implementirano je 
-naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zaštite od tranzienata i 
+Skaliranje napona na nivo kompatibilan sa AD konvertorom mikrokontrolera je implementirano 
+naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zaštite od tranzijenata i 
 uklanjanje visokofrekventnog šuma.
 
-Pod predpostavkom da je napon ispod maksimalnog dozvoljenog
+Pod pretpostavkom da je napon ispod maksimalnog dozvoljenog
 
 \begin{equation}
     V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10k\Omega + 1k\Omega}{1k\Omega}3V = 33V
 \end{equation}
 
-tevenenovom teoremom, dobijamo otpornost koja figuriše u jednačini RC filtera koji se ovde formira,
+Tevenenovom teoremom, dobijamo otpornost koja figuriše u jednačini RC filtera koji se ovde formira,
 
 \begin{equation}
     R_{eq} = R_4||R_5 = 909\Omega
@@ -512,10 +512,9 @@ Ovime je konačna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 \vspace{0.5cm}
 
 Na grafiku \ref{plot:Converter_Cycle_V&I} vide se naponi i struje tokom 2 periode rada konvertora, 
-za ulazni napon $V_{in} = 12V$, izlaznu struju $I_{out} = 100mA$, i period ispunjenosti $D = 50\%$
-
+za ulazni napon $V_{in} = 12V$, izlaznu struju $I_{out} = 100mA$, i period ispunjenosti $D = 50\%$.
 Vremenski oblici struja i napona imaju očekivane teoretske karakteristike obrađene na \textit{13E043EE},
- uz realne realne efekte poput pada napona usled provođenja diode D1.
+ uz realne efekte poput pada napona usled provođenja diode D1.
 
 
 \begin{figure}[H]
@@ -527,7 +526,7 @@ Vremenski oblici struja i napona imaju očekivane teoretske karakteristike obra�
 
 Shunt otpornik R1 iskazuje parazitnu induktivnost veću nego očekivanu za 
 tehnologiju izrade (1-3nH)
- i time se prilikom merenja struje presliikava napon na kalemu L1.
+ i time se prilikom merenja struje preslikava napon na kalemu L1.
 
 Očekivani napon na otporniku R1 dobija se kao
 
@@ -537,12 +536,12 @@ Očekivani napon na otporniku R1 dobija se kao
 
 gde je $V_n$ slučajna promenljiva koja predstavlja šum.
 
-Fitovanjem koeficienata dolazi se do
+Fitovanjem koeficijenata dolazi se do
 \begin{equation}
     k = \frac{L_{R1}}{L_1}V_{L1} = 142.16*10^{-6}
 \end{equation}
 
-iz čega je procenjenja vrednost $L_{R1}$
+iz čega je procenjena vrednost $L_{R1}$
 
 \begin{equation}
     L_{R1} = k L_1 \approx 46.91nH
@@ -552,12 +551,12 @@ iz čega je procenjenja vrednost $L_{R1}$
 
 \subsection{Statička karakteristika konvertora}
 
-Na sledećoj slici se vidi zavisnost izlaznog napona od koeficienta širine ispunjenost i izlazne struje
+Na sledećoj slici se vidi zavisnost izlaznog napona od koeficijenta širine ispunjenosti i izlazne struje
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Resources/Plots/plotVout.pdf}
-    \caption{Zavisnost izlaznog napona od izlazne struje i koeficienta širine ispunjenosti}
+    \caption{Zavisnost izlaznog napona od izlazne struje i koeficijenta širine ispunjenosti}
     \label{plot:Vout_D}
 \end{figure}
 
@@ -567,8 +566,8 @@ pomnožen sa ulaznim naponom konvertora
     V_{out} = M(D)V_{in} = \frac{1}{1-D}V_{in}
 \end{equation}
 
-Kao što je vec pomenuto, za izlazni napon veći od $V_{outMax} = 36.6V$ iz jednačine \ref{eq:VoutMax}, 
-prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabeležen. 
+Kao što je već pomenuto, za izlazni napon veći od $V_{outMax} = 36.6V$ iz jednačine \ref{eq:VoutMax}, 
+prenaponska zaštita prekida rad konvertora, pa time ni izlazni napon nije zabeležen. 
 
 
 \pagebreak
@@ -587,7 +586,7 @@ ima rezoluciju od minimalno 8 bita odakle je minimalni takt
     f_clk > 100kHz * 2^8 = 25.6MHz
 \end{equation}
 
-što osnovne Arduino plociče zasnovane na Atmega328p, ne zadovoljavaju.
+što osnovne Arduino pločice zasnovane na Atmega328p, ne zadovoljavaju.
 
 \vspace{0.5cm}
 
@@ -603,11 +602,11 @@ je veoma kompleksno tako da se o tome neće govoriti u ovom trenutku\footnote{Bo
 
 \subsection{Algoritam}
 
-Ovo je najveća odluka koja još nije doneta, i nju sledi pitanje:
+Ovo je najveća odluka koja još nije doneta, i sledi pitanje:
 \begin{center}
-    Da li je dovoljo implementirati samo Hill-Climb algoritam?
+    Da li je dovoljno implementirati samo Hill-Climb algoritam?
 \end{center}
-Kao što je to urađeno u referentom radu?\footnote{MAXIMUM POWER POINT TRACKING
+Kao što je to urađeno u referentnom radu?\footnote{MAXIMUM POWER POINT TRACKING
 CONTROL SYSTEM OF
 PHOTOVOLTAIC MODULE USING FREE
 SOFTWARE AND STANDARD
@@ -616,19 +615,13 @@ LABORATORY EQUIPMENT, Vladan Lazarević, Milan Bjelica, Predrag Pejović}
 \vspace{1cm}
 
 Budući da ovo predstavlja nelinearni sistem upravljanja, 
-da li je osnovana predpotavka da tumacenje prenosne funkcije samog konvertora nema smisla, 
+da li je osnovana pretpostavka da tumačenje prenosne funkcije samog konvertora nema smisla, 
 osim u vidu merenja vremena ustaljenja izlaza?
 
-Nije ostalo zabeleženo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$
+Nije ostalo zabeleženo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$.
 
 Takođe kalem L1 je lako zamenljiv budući da su na njega zalemljeni pin headeri, 
-tako da se induktivnost moze smanjiti radi brzeg odziva sistema.
-
-
-
-
-
-
+tako da se induktivnost može smanjiti radi bržeg odziva sistema.
 
 
 \pagebreak
@@ -650,7 +643,7 @@ prikupljanja frekvencijskih karakteristika i vremenskih oblika signala.
 \subsection{Multi-wave dijagrami}
 
 Budući da se kreiranom bibliotekom dobijaju vremenski uređeni odbirci sa osciloskopa, lako je poravnati ih unutar numpy-a,
-naravno pod predpostavkom da se radi od periodičnim pobudama.
+naravno pod pretpostavkom da se radi o periodičnim pobudama.
 
 Tokom razvoja, inicijalna ideja je bila sinhronizacija osciloskopa i generatora signala pomoću ``EXT trigger'' 
 kanala na osciloskopu, ali se ispostavilo da je podrhtavanje tačke odabiranja tog 
@@ -658,7 +651,7 @@ kanala bilo suviše veliko za brzinu merenja koja je ovde bila potrebna $t_{jitt
 
 Problem je rešen tako što je kanal 2 osciloskopa povezan na trigger/sync generatora signala, i time je garantovao mnogo bolje međusobno poravnanje $t_{jitterCH2} < 20ns$.
 
-Nakon sto je merenje određenog čvora završeno, sakupljeni odbirci se čuvaju, prelazi se na sledeći čvor, sve dok sva merenja ne budu završena.
+Nakon što je merenje određenog čvora završeno, sakupljeni odbirci se čuvaju, prelazi se na sledeći čvor, sve dok sva merenja ne budu završena.
 Skripta na kraju, sva merenja čuva unutar \textit{\textbf{.npy}} fajla kao matricu dimenzija $N_{nodes} X M_{samples}$.\footnote{Detanjnije se može videti unutar repoa, 
 Diplomski\_rad/Python\_scripts/Measuring\_DCDC/acqureMulti.py}
 
