@@ -138,31 +138,31 @@
 
 
 \begin{abstract}
-    Izrada ovog diplomskig rada nažalost i dalje traje, većim delom zbog izražene neodlučnosti u domenu odabira komponenata i gabarita koje bi trebalo postići,
+    Izrada ovog diplomskog rada nažalost i dalje traje, većim delom zbog izražene neodlučnosti u domenu odabira komponenata i gabarita koje bi trebalo postići,
      a da i dalje postignu dovoljno dobre rezultate za potrebu testiranja i kvaliteta diplomskog rada.
     
     \vspace{1cm}
     
-    With that in mind - Trenutno stanje je sledece:
+    With that in mind - trenutno stanje je sledeće:
     \begin{itemize}
-        \item Sve komponente prikazane na semi (sekcija \ref{app:C}) su zalemljene na pertinaksu (sekcija \ref{app:B})
-        \item Prilikom rada DC-DC konvertora dobijaju se ocekivani oblici napona i struja \ref{plot:Converter_Cycle_V&I}
-        \item HAL za mikrokontroler je uredjen i testiran
-        \item Kod za mikrokontroler jos nije otkucan, o tome ce biti reci posle
-        \item Pristupi koji dolaze do mikrokontrolera se ponasaju kao sto je zamisljeno
+        \item Sve komponente prikazane na šemi (sekcija \ref{app:C}) su zalemljene na pertinaksu (sekcija \ref{app:B})
+        \item Prilikom rada DC-DC konvertora dobijaju se očekivani oblici napona i struja \ref{plot:Converter_Cycle_V&I}
+        \item HAL za mikrokontroler je uređen i testiran
+        \item Kod za mikrokontroler još nije otkucan, o tome ce biti reči posle
+        \item Pristupi koji dolaze do mikrokontrolera se ponašaju kao sto je zamišljeno
     \end{itemize}
     
     \vspace{1cm}
     
-    Na kraju ovog fajla ostavljam pitanja/hipoteze na koje nisam nasao odgovor i jako bi mi znacio input\\
-    Takodje sam vise nego otvoren za sve savete i kritike, \textit{\textbf{cak i ako one ne bi bile realne za implementaciju u ovom trenutku, bilo zbog vremena, novca,
-    ili tehnicke slozenosti - buduci da je ovo prilika za razmisljanje i ucenje}}, sto je i najveci razlog sto ovaj rad jos nije finaliziran.  
+    Na kraju ovog fajla ostavljam pitanja/hipoteze na koje nisam našao odgovor i jako bi mi značio input\\
+    Takođe sam više nego otvoren za sve savete i kritike, \textit{\textbf{čak iako one ne bi bile realne za implementaciju u ovom trenutku, bilo zbog vremena, novca,
+    ili tehničke složenosti - budući da je ovo prilika za razmišljanje i učenje}}, sto je i najveći razlog zbog kog ovaj rad još nije finaliziran.  
     
     
     \vspace{1cm}
     
-    Takodje ceo dosadasnji razvoj ovog rada je u \href{https://github.com/NikolaRistanovic/Diplomski_rad}{Github repozitorijumu},
-     gde postoje konkretna merenja u \textit{\textbf{.npy}} fajlova
+    Ceo dosadašnji razvoj ovog rada je u \href{https://github.com/NikolaRistanovic/Diplomski_rad}{Github repozitorijumu},
+     gde postoje konkretna merenja unutar \textit{\textbf{.npy}} fajlova
 
     
 
@@ -205,35 +205,35 @@ Idejni gabariti su bili:
 \begin{figure}[h]
     \centering
     \includegraphics[width=\textwidth]{Resources/PDFs/BoostMain.pdf}
-    \caption{Elektricna sema boost konvertora}
+    \caption{Električna šema boost konvertora}
     \label{schematic:Boost}
 \end{figure}
 
-Vrednost otpornosti kalema L1 sa seme je procena, vrednost izmerena laboratoriskim napajenjem je 
+Vrednost otpornosti kalema L1 sa seme je procena, vrednost izmerena laboratorijskim napajanjem je 
 \begin{equation}
     R_L = \frac{V_{meas} - V_{short}}{I_{meas}} = \frac{34mV - 15mV}{1A} \approx 19m\Omega 
 \end{equation}
-gde je $V_{short}$ napon na napajanju u kratkom spoju sa strujom postavljenom na $I_{meas} = 1A$, i $V_{meas}$ 
+gde je $V_{short}$ napon napajanja u kratkom spoju sa strujom postavljenom na $I_{meas} = 1A$, i $V_{meas}$ 
 napon izmeren kada je u kolo dodat kalem, sa istom strujom napajanja.
 
 Kalem nazivno ima maksimalnu struju od 3A,
-stvarna struja zasicenja jezgra moze da se izmeri ako bi doprinela radu.
+stvarna struja zasićenja jezgra moze da se izmeri ako bi doprinela radu.
 
 
 \noindent
-Ulazni i izlazni filter kondenzaori imaju napon proboja od 63V.
+Ulazni i izlazni filter kondenzatori imaju napon proboja od 63V.
 
 
 \noindent
-\href{https://www.st.com/en/diodes-and-rectifiers/stps2h100.html}{Dioda D1} ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A
-Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima ce biti vise reci u sekciji \ref{sec:aqui}
+\href{https://www.st.com/en/diodes-and-rectifiers/stps2h100.html}{Dioda D1} ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A.
+Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima će biti više reči u sekciji \ref{sec:aqui}
 
 \vspace{1cm}
 
-Jedno od velikih pitanja je sledece:"Kolika je procenjena vrednost paraztne induktivnosti \textbf{Metal-film} otpornika",
- buduci da od referenci koje sam upseo da nadjem - zbog tehnologije izrade trebalo bi da bude reda velicina nH. 
-Na osnovu grafika struje kalema(napona na R1) i napona kalema L1, dolazi se do procenjenje vrednosti od ~50nH.
-Koji je potencijalni metod merenja struje u ovom slucaju, a kojim nebi dolazili do znacajnog preslikavanja napona na kalemu L1?
+Jedno od velikih pitanja je sledeće:``Kolika je procenjena vrednost parazitne induktivnosti \textbf{Metal-film} otpornika'',
+ budući da na osnovu pronađenih referenci - zbog tehnologije izrade trebalo bi da bude reda veličine nH? 
+Na osnovu grafika struje kalema (napona na R1) i napona kalema L1, dolazi se do procenjene vrednosti od oko 50nH.
+Koji je potencijalni metod merenja struje u ovom slucaju, a kojim ne bi dolazilo do značajnog preslikavanja napona sa kalema L1?
 
 
 \pagebreak
@@ -241,25 +241,25 @@ Koji je potencijalni metod merenja struje u ovom slucaju, a kojim nebi dolazili 
 
 \subsection{MOSFET Driver}
 
-Tokom izrade projekta prvobitna ideja je bila izbegavanje koriscenja MOSFET Drajvera. 
-Potencijalno resenje je bilo upodreba N-Channel MOSFET-a sa niskim naponom provodjenja(odatle ideja za IRLZ44N),
+Tokom izrade projekta prvobitna ideja je bila izbegavanje korišćenja MOSFET Drajvera. 
+Potencijalno rešenje je bilo upotreba N-Channel MOSFET-a sa niskim naponom provođenja (odatle ideja za IRLZ44N),
 gde je 
 \begin{equation}
     \label{eq:vto}
     V_{to} \approx 1.5V
 \end{equation}
 
-Nazalost, citajuci datasheet i merenjem kapacitivnosti Cgs MOSFET-a pod opterecenjem, cime se u merenje ukljucila i 
-milerova kapacitinvost, dolazimo do kapacitivnosti 
+Nažalost, čitajuci datasheet i merenjem kapacitivnosti Cgs MOSFET-a pod opterećenjem, čime se u merenje uključila i 
+Miller-ova kapacitivnost, dolazimo do kapacitivnosti 
 \begin{equation}
     \label{eq:cgs}
     C_{gs} \approx 14nF
 \end{equation}
-, sto in hindsight ima smisla zbog pakovanja, maksimalne snage i struje MOSFET-a.
+, što ima smisla zbog pakovanja, maksimalne snage i struje MOSFET-a.
 
 
 
-Idealni tranzient prilikom promene stanja stranzistora bi trebao da traje
+Idealni tranzijent prilikom promene stanja tranzistora bi trebalo da traje
 
 \begin{equation}
     t_{tran} < 0.02t_s
@@ -277,113 +277,113 @@ odakle se maksimalna redna otpornost gejta dobija iz
     t_{trans} = 3R_{ser}C_{gs}
 \end{equation}
 
-gde se koriste 3RC konstante zbog napajanja drajvera od 12V i jednacine \ref{eq:vto}.
+gde se koriste 3RC konstante zbog napajanja drajvera od 12V i jednačine \ref{eq:vto}.
 
 \begin{equation}
     \label{eq:rser}
     R_{ser} = \frac{t_{trans}}{3C_{gs}}
 \end{equation}
 
-Odavde, nakon sto se uvrste jednacine \ref{eq:ttran} i \ref{eq:cgs}, dobijamo
+Odavde, nakon što se uvrste jednačine \ref{eq:ttran} i \ref{eq:cgs}, dobijamo
 
 \begin{equation}
     R_{ser} = 4.7\Omega
 \end{equation}
 
-Sto predstavlja odpornost mnogo manju nego sto je moguce bezbedno postici sa GPIO mikrokontrolera.\\
-With this in mind, nazalost je neophodno koriscenje dedicated Drajvera
+što predstavlja otpornost mnogo manju nego što je moguce bezbedno postići sa GPIO-a mikrokontrolera.\\
+Imajući ovo u vidu, nažalost je neophodno korišćenje namenskog Drajvera.
 
 \pagebreak
 
 \subsection{Driver IR2121}
 
-Na narednoj slici nalazi se elektricna sema N-Channel MOSFET drajvera sa propratnim elementima
+Na narednoj slici nalazi se električna šema N-Channel MOSFET drajvera sa propratnim elementima
 
 \begin{figure}[h]
     \centering
     \includegraphics[width=0.7\textwidth]{Resources/PDFs/Driver.pdf}
-    \caption{Elektricna sema gate driver-a}
+    \caption{Električna šema gate driver-a}
     \label{schematic:Driver}
 \end{figure}
 
-Za pocetak \href{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
-ima mogucnost strujne zastite povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zastite $V_{th} = 230mV$,
-sa gledista drejna prividni $R_{ds}$ MOSFET-a bi se znacajno povecao buduci da je ova zastita zamislena za MOSFET tranzistore sa Kelvin Source pinom.\\
-Imajuci ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zastita onesposobljena.
+Za početak \href{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
+ima mogućnost strujne zaštite povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zaštite $V_{th} = 230mV$,
+sa gledišta drejna prividni $R_{ds}$ MOSFET-a bi se značajno povećao, budući da je ova zaštita zamišljena za MOSFET tranzistore sa Kelvin Source pinom.\\
+Imajući ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zaštita onesposobljena.
 
 
-Vrednost gate otpornika $R_3$ je odredjena bez nekog dobrog razloga i eventualno bi trebala da se poveca,
-kako bi se smanio Q faktor sprege driver gate, buduci da trenuci prekidanja proizvode izrazen \textit{"Ground bounce"} 
-cak i kada je drejn MOSFET-a rasterecen.
+Vrednost gate otpornika $R_3$ je određena bez nekog dobrog razloga i eventualno bi trebalo da se poveća,
+kako bi se smanjio Q faktor sprege driver-gate, budući da trenuci prekidanja proizvode izražen \textit{"Ground bounce"} 
+čak i kada je drejn MOSFET-a rasterećen.
 
-Na semi, kalem $L_3$ predstavlja prigusnicu koja je postavjena zbog veoma izracenih kondukcionih smetnji 
-koje proizvodi drajver u toku prekidanja, dovoljne da znacajno otezaju merenje napona u kolu.\\
-Takodje zabelezene su i (u odnosu na ostatak kola) velike radiacione smetnje u vidu magnetnog polja u blizini drajvera.
-Ove smetnje se preslikavaju na okolne napone koje ce posle biti merene velicine od strane AD konvertora mikrokontrolera.
+Na šemi, kalem $L_3$ predstavlja prigušnicu koja je postavljena zbog veoma izraženih kondukcionih smetnji 
+koje proizvodi drajver u toku prekidanja, dovoljne da značajno otežaju merenje napona u kolu.\\
+Takođe su zabeležene i (u odnosu na ostatak kola) velike radijacione smetnje u vidu magnetnog polja u blizini drajvera.
+Ove smetnje se preslikavaju na okolne napone koji će posle biti merene veličine od strane AD konvertora mikrokontrolera.
 O ovom problemu ce se diskutovati kasnije u izvestaju.
 
-Buduci da je koriscen logic-level tranzistor proces iskljucivanja MOSFET-a je mnogo sporiji od ukljucivanja.
+Budući da je korišćen logic-level tranzistor, proces isključivanja MOSFET-a je mnogo sporiji od uključivanja.
 
 
 \begin{center}
-    Pitanje: Svestan sam da bi izrada stampane ploce sa ground layer-om
-     i koriscenje SMD komonenti ublaziti smetnje.\\
+    Pitanje: Svestan sam da bi izrada štampane ploče sa ground layer-om
+     i koriscenje SMD komponenti ublažiti smetnje.\\
     Koliko je opravdano krenuti u izradu 
-    buduci da je dizajn u vidu hardvera gotov?
+    budući da je dizajn u vidu hardvera gotov?
 \end{center}
 
-MCU\_PWM je povezan na mikrokontroler, zbog prisustva jumper-a,
- uklanjanjem istog predstavlja pogodno mesto za generator signala prilikom ispitivanja uz zadrzavanje zastite od prenapona.\\
-PROTECTION je povezan na kolo za zastitu od prenapona izlaza i kratko je spojen sa nultim potencijalom u koliko do prenapona dodje.
+MCU\_PWM je povezan na mikrokontroler, a zbog prisustva jumper-a,
+ uklanjanjem istog predstavlja pogodno mesto za generator signala prilikom ispitivanja uz zadržavanje zaštite od prenapona.\\
+PROTECTION je povezan na kolo za zaštitu od prenapona izlaza i kratko je spojen sa nultim potencijalom ukoliko do prenapona dođe.
 
 
 
 
 \pagebreak
 
-\subsection{Prenaponska zastita}
+\subsection{Prenaponska zaštita}
 
-Tokom rada na projektu usred nemara ili lose procene cesto dolazi do nepredvidjenih ishoda. Ovaj projekat nije bio izuzetak. \\
-Naime tokom stress-testa Boost konvertora dogodio se interesantan failiure-mode, schottky dioda izmedju drejna MOSFET-a
-i izlaznog kondenzatora(D1 u tom trenutku drugacija od trenutne), na svojim krajevima je dostigla inverzni napon veci od dozvoljenog(40V).
+Tokom rada na projektu usred nemara ili loše procene često dolazi do nepredviđenih ishoda. Ovaj projekat nije bio izuzetak. \\
+Naime, tokom stress-testa Boost konvertora dogodio se interesantan failure-mode. Schottky dioda između drejna MOSFET-a
+i izlaznog kondenzatora (D1 u tom trenutku drugačija od trenutne), na svojim krajevima je dostigla inverzni napon veći od dozvoljenog (40V).
 
-Pretpostavka je da u trenutku provodjenja M1, sa izlaznim naponom koji je u tom trenutku bio 50V, nakon par perioda doslo je do
-trajnog proboja diode, sto je posle i ustanovljeno merenjem.\\
-Nakon proboja nije zapazen dim ili tragovi termickog ostecenja.
+Pretpostavka je da u trenutku provođenja M1, sa izlaznim naponom koji je u tom trenutku bio 50V, nakon par perioda došlo do
+trajnog proboja diode, što je posle i ustanovljeno merenjem.\\
+Nakon proboja nije zapažen dim ili tragovi termičkog oštećenja.
 
 Neposredno nakon proboja, ulazna struja konvertora pada na $I_{in} \approx 0A$,
- sto sugerise da usled proboja diode MOSFET M1 ipak nije probio, sto nije failiure-mode koji se desava kod MOSFET-a u ovakvim okolnostima.
-Daljim merenjem uspostavilo se da je MOSFET driver takodje stradao tokom odkaza, radna predpostavka je da je prilikom
-ukljucivanja MOSFET-a, neposredno nakon proboja diode doslo do praznjenja ogromne struje, koja je kroz kapacitivnost $Cgd$ dosla do
-drajvera, time ne ostetivsi sam tranzistor, za koji je ustanovljeno da ne prikazuje poremecaje u radu.
+ što sugerise da usled proboja diode MOSFET M1 ipak nije probio, sto nije failure-mode koji se dešava kod MOSFET-a u ovakvim okolnostima.
+Daljim merenjem uspostavilo se da je MOSFET driver takođe stradao tokom otkaza, radna pretpostavka je da je prilikom
+ukljucivanja MOSFET-a, neposredno nakon proboja diode došlo do pražnjenja ogromne struje, koja je kroz kapacitivnost $Cgd$ došla do
+drajvera, time neoštetivši sam tranzistor, za koji je kasnije ustanovljeno da ne prikazuje poremećaje u radu.
 
 \vspace{1cm}
 
 \noindent
-Poucen ovom greskom implementirana je prenaponska zastita.
+Poučen ovom greškom implementirana je prenaponska zaštita.
 \begin{figure}[H]
     \begin{center}
         \includegraphics[width=0.5\textwidth]{Resources/PDFs/Protection.pdf}
-        \caption{Sema kola za prenaponsku zastitu}
+        \caption{Šema kola za prenaponsku zaštitu}
         \label{schematic:OvervoltageProt}
     \end{center}
 \end{figure}
 
-Prenaponska zastita zasniva se na NE555, izabran zbog cinjenice da ima 2 koparatora sa fiksnim naponima poredjenja
-ciji su izlazi povezani na interni SR latch.
-Sa seme se vidi da je izlazni napon preko naponskog razdelnika doveden na ``treshold'' integrisanog kola, 
-prelaskom preko praga napona, latch prelazi u stanje :
+Prenaponska zaštita zasniva se na NE555, izabran zbog činjenice da ima 2 komparatora sa fiksnim naponima poređenja
+čiji su izlazi povezani na interni SR latch.
+Sa šeme se vidi da je izlazni napon preko naponskog razdelnika doveden na ``treshold'' integrisanog kola, 
+prelaskom preko praga napona, latch prelazi u stanje:
 \begin{itemize}
-    \item ``Out''  na niskom naponskom nivou, cime se LE Dioda ukljucuje signalizirajuci otkazno stanje
-    \item ``Out''  kroz naponski razdelnik mikrokontroleru saopstava otkaz
+    \item ``Out''  na niskom naponskom nivou, čime se LE Dioda uključuje signalizirajući otkazno stanje
+    \item ``Out''  kroz naponski razdelnik mikrokontroleru saopštava otkaz
     \item ``Discharge''  pin (Open collector) provodi, ulaz MOSFET drajvera je primoran na nulti naponski nivo 
 \end{itemize}
-Ovime je kolo osigurano od daljeg porasta izlzanog napona.
+Ovime je kolo osigurano od daljeg porasta izlaznog napona.
 
-Iz ovog stanja se moze izaci pritiskanjem tastera na ploci ili 
-povlacenjem ``PROTECTION\_RESET'' pina na nizak naponski nivo.\\
-Ova radnja treba biti kratkotrajna, buduci da komparator povezan na ``triger'' ima veci prioritet od komparatora ``tresholda'',
-i prilikom toga zastita ne bi vrsila svoju svrhu.
+Iz ovog stanja se moze izaći pritiskanjem tastera na ploči ili 
+povlačenjem ``PROTECTION\_RESET'' pina na nizak naponski nivo.\\
+Ova radnja treba biti kratkotrajna, budući da komparator povezan na ``triger'' ima veći prioritet od komparatora ``tresholda'',
+i prilikom toga zaštita ne bi vršila svoju svrhu.
 
 \vspace{1cm}
 
@@ -392,7 +392,7 @@ Napon praga je dat kao
     V_{tresh} = \frac{2}{3}V_{cc}
 \end{equation}
 
-za konkretan slucaj $V_{cc} = 5V$
+za konkretan slučaj $V_{cc} = 5V$
 
 \begin{equation}
     V_{tresh} = \frac{2}{3}5V = 3.33V
@@ -405,7 +405,7 @@ zajedno sa naponskim razdelnikom dolazimo do maksimalnog napona $V_{outMax}$
     \label{eq:VoutMax}
 \end{equation}
 
-Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
+Ovo ponašanje se moze videti na grafiku \ref{plot:Vout_D}
 
 
 
@@ -417,33 +417,33 @@ Ovo ponasanje se moze videti na grafiku \ref{plot:Vout_D}
 \subsection{Akvizicija}
 \label{sec:aqui}
 
-Za potrebe ocitavanja struja i napona na ulazu i izlazu konvertora implementirana su integrisana kola 
+Za potrebe očitavanja struja i napona na ulazu i izlazu konvertora implementirana su integrisana kola 
 \href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{ACS712} sa slike \ref{schematic:Boost},
  kao i naponski razdelnici sa slike \ref{schematic:Divider}
 
 \vspace{1cm}
 
-U obzir treba uzeti da AD konvertor mikrokontrolea koriscenog u radu podrzava maksimalni napon od 3.3V, 
-pri cemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponasanje je kratko opisano na sajtu proizvodjaca, uz ozbiljnije kritike nanezavisnim forumima}  
+U obzir treba uzeti da AD konvertor mikrokontrolea korišćenog u radu podržava maksimalni napon od 3.3V, 
+pri čemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponasanje je kratko opisano na sajtu proizvođača, uz ozbiljnije kritike na nezavisnim forumima}  
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=0.5\textwidth]{Resources/PDFs/Divider.pdf}
-    \caption{Sema razdelnika za merenje ulaznog i izlaznog napona}
+    \caption{Šema razdelnika za merenje ulaznog i izlaznog napona}
     \label{schematic:Divider}
 \end{figure}
 
 \subsubsection{Akvizicija struje}
 
 Integrisano kolo kojim se u ovom projektu mere ulazna i izlazna struja spada u kategoriju Hall effect strujnih senzora,
-koji je izabran buduci da ne dodaje otpornost u granu kola u jojoj se nalazi, a konkretan senzor je odabran zbog niskog
- napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima bias od $V_{cc}/2$, sto olaksava rad buduci da je minimalni napon izlaza 0V.
+koji je izabran budući da ne dodaje otpornost u granu kola u kojoj se nalazi, a konkretan senzor je odabran zbog niskog
+ napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima bias od $V_{cc}/2$, sto olakšava rad budući da je minimalni napon izlaza 0V.
 
 Izlazni napon je doveden na naponski razdelnik kako bi se doveo na opseg AD konvertora mikrokontrolera.
 
-Kondenzatori na Filter pinu IC, C3 i C4, zajedno sa unutrasnjom otpornoscu unutar signalnog puta IC,
- unose pol u prenosnu karakteristiku senzora, cime prave jednopolni RC filter.
-Granicna ucestanost nastalog filtra je
+Kondenzatori na Filter pinu IC, C3 i C4, zajedno sa unutrašnjom otpornošću unutar signalnog puta IC,
+ unose pol u prenosnu karakteristiku senzora, čime prave jednopolni RC filter.
+Granična učestanost nastalog filtera je
 \begin{equation}
     R_{f(int)} = 1.7k\Omega
 \end{equation} 
@@ -459,12 +459,12 @@ Osetljivost (Trasrezistansa) senzora je u datasheet-u data kao
     R_{sens} = 185\frac{mV}{A} 
 \end{equation}
 
-Naponski razdelnik takodje unosi pojacanje koje umanjuje prividnu osetljivost senzora
+Naponski razdelnik takođe unosi pojačanje koje umanjuje prividnu osetljivost senzora
 \begin{equation}
     A_div = \frac{R_x}{R_x + R_y} = \frac{1.8k\Omega}{1k\Omega + 1.8k\Omega} = 0.64
 \end{equation}
 
-Cime je konacna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
+Čime je konačna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
 
 \begin{equation}
     H_{Isens}(s) = \frac{0.118 * 58.82*10^3}{s + 58.82*10^3} = \frac{6.94 *10^3}{s + 58.82*10^3}
@@ -473,28 +473,28 @@ Cime je konacna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zane
 \subsubsection{Akvizicija napona}
 
 Skaliranje napona na nivo kompatibilan sa AD konvertorom mikrokontrolera je implementirano je 
-naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zastite od tranzienata i 
-uklanjanje visokofrekventnog suma.
+naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zaštite od tranzienata i 
+uklanjanje visokofrekventnog šuma.
 
-Pod predpostavnkom da je napon ispod maksimalnog dozvoljenog
+Pod predpostavkom da je napon ispod maksimalnog dozvoljenog
 
 \begin{equation}
     V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10k\Omega + 1k\Omega}{1k\Omega}3V = 33V
 \end{equation}
 
-tevenenovom teoremom, dobijamo otpornost koja figurise u jednacini RC filtera koji se ovde formira,
+tevenenovom teoremom, dobijamo otpornost koja figuriše u jednačini RC filtera koji se ovde formira,
 
 \begin{equation}
     R_{eq} = R_4||R_5 = 909\Omega
 \end{equation}
 
-gde je granicna ucestanost filtra
+gde je granična učestanost filtera
 
 \begin{equation}
     f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = 17.5kHz = 110.01\frac{krad}{s}
 \end{equation}
 
-Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
+Ovime je konačna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 \begin{equation}
     H_{Vsens}(s) = \frac{0.09 * 110.01*10^3}{s + 110.01*10^3} = \frac{9.9 * 10^3}{s + 110.01*10^3}
 \end{equation}
@@ -505,17 +505,17 @@ Ovime je konacna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 
 \section{Merenja}
 
-\subsection{Vremsenski oblici}
+\subsection{Vremenski oblici}
 
-\textit{Metode koje su koriscene za merenje ce biti obradjene u sekciji \ref{app:A}}
+\textit{Metode koje su korišćene za merenje će biti obrađene u sekciji \ref{app:A}}
 
 \vspace{0.5cm}
 
 Na grafiku \ref{plot:Converter_Cycle_V&I} vide se naponi i struje tokom 2 periode rada konvertora, 
 za ulazni napon $V_{in} = 12V$, izlaznu struju $I_{out} = 100mA$, i period ispunjenosti $D = 50\%$
 
-Vremenski oblici struja i napona imaju ocekivane teoretske karakteristike obradjene na \textit{13E043EE},
- uz realne realne efekte poput pada napona usled provodjenja diode D1.
+Vremenski oblici struja i napona imaju očekivane teoretske karakteristike obrađene na \textit{13E043EE},
+ uz realne realne efekte poput pada napona usled provođenja diode D1.
 
 
 \begin{figure}[H]
@@ -525,24 +525,24 @@ Vremenski oblici struja i napona imaju ocekivane teoretske karakteristike obradj
     \label{plot:Converter_Cycle_V&I}
 \end{figure}
 
-Shunt otpornik R1 iskazuje parazitnu induktivnost vecu nego ocekivanu za 
+Shunt otpornik R1 iskazuje parazitnu induktivnost veću nego očekivanu za 
 tehnologiju izrade (1-3nH)
  i time se prilikom merenja struje presliikava napon na kalemu L1.
 
-Ocekivani napon na otporniku R1 se dobija kao
+Očekivani napon na otporniku R1 dobija se kao
 
 \begin{equation}
     V_{R1} = R_1I_L + \frac{L_{R1}}{L_1}V_{L1} + V_{n}
 \end{equation}
 
-gde je $V_n$ slucajna promenljiva koja predstavlja sum.
+gde je $V_n$ slučajna promenljiva koja predstavlja šum.
 
 Fitovanjem koeficienata dolazi se do
 \begin{equation}
     k = \frac{L_{R1}}{L_1}V_{L1} = 142.16*10^{-6}
 \end{equation}
 
-iz cega je procenjenja vrednost $L_{R1}$
+iz čega je procenjenja vrednost $L_{R1}$
 
 \begin{equation}
     L_{R1} = k L_1 \approx 46.91nH
@@ -550,64 +550,64 @@ iz cega je procenjenja vrednost $L_{R1}$
 
 \pagebreak
 
-\subsection{Staticka karakteristika konvertora}
+\subsection{Statička karakteristika konvertora}
 
-Na sledecoj slici se vidi zavisnost izlaznog napona od koeficienta ispunjenost i izlazne struje
+Na sledećoj slici se vidi zavisnost izlaznog napona od koeficienta širine ispunjenost i izlazne struje
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Resources/Plots/plotVout.pdf}
-    \caption{Zavisnost izlaznog napona od izlazne struje i koeficienta ispunjenosti periode}
+    \caption{Zavisnost izlaznog napona od izlazne struje i koeficienta širine ispunjenosti}
     \label{plot:Vout_D}
 \end{figure}
 
-Linija obelezena kao ``ideal'' predstavlja idealni prenosni odnos konvertora u kontinualnom rezimu rada 
-pomnozen sa ulaznim naponom konvertora 
+Linija obeležena kao ``ideal'' predstavlja idealni prenosni odnos konvertora u kontinualnom režimu rada 
+pomnožen sa ulaznim naponom konvertora 
 \begin{equation}
     V_{out} = M(D)V_{in} = \frac{1}{1-D}V_{in}
 \end{equation}
 
-Kao sto je vec pomenuto, za izlazni napon veci od $V_{outMax} = 36.6V$ iz jednacine \ref{eq:VoutMax}, 
-prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabelezen. 
+Kao što je vec pomenuto, za izlazni napon veći od $V_{outMax} = 36.6V$ iz jednačine \ref{eq:VoutMax}, 
+prenaponska zastita prekida rad konvertora, pa time ni izlazni napon nije zabeležen. 
 
 
 \pagebreak
 
 \section{Softver}
 
-U ovom delu izvesaja komentarise se o elementima koji jos nisu implementirani,
-buduci da bih radije sacekao sugestije.
+U ovom delu izveštaja komentariše se o elementima koji još nisu implementirani,
+budući da bih radije sačekao sugestije.
 
 \subsection{MCU}
 
-Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) koji je odabran za izradu ovog projekta je odabran iskljucivo zbog visokog radnog takta,
-buduci da je osnovna ideja bila da konvertor ima ucestanost prekidanja od $f_s = 100kHz$, i pritom da se sirina ispunjenosti 
+Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) koji je odabran za izradu ovog projekta je odabran isključivo zbog visokog radnog takta,
+budući da je osnovna ideja bila da konvertor ima učestanost prekidanja od $f_s = 100kHz$, i pritom da širina ispunjenosti 
 ima rezoluciju od minimalno 8 bita odakle je minimalni takt
 \begin{equation}
     f_clk > 100kHz * 2^8 = 25.6MHz
 \end{equation}
 
-sto osnovne Arduino plocice zasnovane na Atmega328p, ne zadovoljavaju.
+što osnovne Arduino plociče zasnovane na Atmega328p, ne zadovoljavaju.
 
 \vspace{0.5cm}
 
-Mikrokontroler poseduje 2 SAR AD konvertora, sa nazivnom rezolucijom od 12 bita, koji su zajedno multipleksirani na 20 fizickih pinova.
+Mikrokontroler poseduje 2 SAR AD konvertora, sa nazivnom rezolucijom od 12 bita, koji su zajedno multipleksirani na 20 fizičkih pinova.
 Na osnovu prepouka iz datasheeta svi naponi se mere sa prvog AD konvertora, 
 zbog eventualne interferencije sa RF modulima unutar samog integrisanog kola.
 
 \vspace{0.5cm}
 
-PWM je na mikrokontroleru implementiran kroz \textbf{M}otor\textbf{C}ontrol\textbf{PWM} periferiju, 
-buduci da su jednostavni hardverski tajmeri zauzeti, podesavanje registara za ovu periferiju 
-je veoma kompleksno tako da se o tome nece govoriti u ovom trenutku\footnote{Boilerplate kod se nalazi unutar GitHub repozitorijuma}.
+PWM na mikrokontroleru je implementiran kroz \textbf{M}otor\textbf{C}ontrol\textbf{PWM} periferiju, 
+budući da su jednostavni hardverski tajmeri zauzeti, podešavanje registara za ovu periferiju 
+je veoma kompleksno tako da se o tome neće govoriti u ovom trenutku\footnote{Boilerplate kod se nalazi unutar GitHub repozitorijuma}.
 
 \subsection{Algoritam}
 
-Ovo je najveca odluka koja jos nije doneta, i nju sledi pitanje:
+Ovo je najveća odluka koja još nije doneta, i nju sledi pitanje:
 \begin{center}
     Da li je dovoljo implementirati samo Hill-Climb algoritam?
 \end{center}
-Kao sto je to uradjeno u referentom radu?\footnote{MAXIMUM POWER POINT TRACKING
+Kao što je to urađeno u referentom radu?\footnote{MAXIMUM POWER POINT TRACKING
 CONTROL SYSTEM OF
 PHOTOVOLTAIC MODULE USING FREE
 SOFTWARE AND STANDARD
@@ -615,13 +615,13 @@ LABORATORY EQUIPMENT, Vladan Lazarević, Milan Bjelica, Predrag Pejović}
 
 \vspace{1cm}
 
-Buduci da ovo predstavlja nelnearni sistem upravljanja, 
+Budući da ovo predstavlja nelinearni sistem upravljanja, 
 da li je osnovana predpotavka da tumacenje prenosne funkcije samog konvertora nema smisla, 
 osim u vidu merenja vremena ustaljenja izlaza?
 
-Nije mi ostalo zapisamo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$
+Nije ostalo zabeleženo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$
 
-Takodje kalem L1 je lako zamenljiv buduci da su na njega zaljemljeni pin headeri, 
+Takođe kalem L1 je lako zamenljiv budući da su na njega zalemljeni pin headeri, 
 tako da se induktivnost moze smanjiti radi brzeg odziva sistema.
 
 
@@ -637,34 +637,34 @@ tako da se induktivnost moze smanjiti radi brzeg odziva sistema.
 \label{app:A}
 
 Metode merenja se zansivaju na 2 biblioteke koje je autor kreirao zajedno sa kolegama,
- koje ce blagovremeno imati svoj GitHub repo -- DCD-DAQ i Siggen\_driver.
+ koje će blagovremeno imati svoj GitHub repo -- DCD-DAQ i Siggen\_driver.
 
-Biblioteke su referencirane u vise python fajlova unutar repozitorijuma, pomogle su prilikom unattended merenja i 
+Biblioteke su referencirane u više python fajlova unutar repozitorijuma, pomogle su prilikom unattended merenja i 
 prikupljanja frekvencijskih karakteristika i vremenskih oblika signala.
 
 \begin{center}
     \bf
-    Svi matplotlib plotovi su generisani na osnovu prikupljanja rezultata sa osciloskopa
+    Svi matplotlib plotovi su generisani na osnovu prikupljanja rezultata sa osciloskopa.
 \end{center}
 
-\subsection{Multi wave diagrami}
+\subsection{Multi-wave dijagrami}
 
-Buduci da se kreiranom bibliotekom dobijaju uredjeni odbirci sa osciloskopa, lako je poravnati ih unutar numpy-a,
-naravno pod predpostavkom da se radi od periodicnim pobudama.
+Budući da se kreiranom bibliotekom dobijaju vremenski uređeni odbirci sa osciloskopa, lako je poravnati ih unutar numpy-a,
+naravno pod predpostavkom da se radi od periodičnim pobudama.
 
-Tokom razvoja, inicijalna ideja je bila sinhronizacija osciloskopa i generatora signala pomocu ``EXT trigger'' 
-kanala na osciloskopu, ali se ispostavilo da je podrhtavanje tacke odabiranja tog 
-kanala bilo suvise veliko za brzinu merenja koja je ovde bila potrebna $t_{jitterTrig} \approx 200ns$
+Tokom razvoja, inicijalna ideja je bila sinhronizacija osciloskopa i generatora signala pomoću ``EXT trigger'' 
+kanala na osciloskopu, ali se ispostavilo da je podrhtavanje tačke odabiranja tog 
+kanala bilo suviše veliko za brzinu merenja koja je ovde bila potrebna $t_{jitterTrig} \approx 200ns$
 
-Problem je resen tako sto je kanal 2 osciloskopa povezan na trigger/sync generatora signala, i time garantovao mnogo bolje poravnanje $t_{jitterCH2} < 20ns$.
+Problem je rešen tako što je kanal 2 osciloskopa povezan na trigger/sync generatora signala, i time je garantovao mnogo bolje međusobno poravnanje $t_{jitterCH2} < 20ns$.
 
-Nakon sto je merenje nekog cvora zavrseno, sakupljeni odbirci se cuvaju prelazi se na sledeci cvor, sve dok sva merenja ne budu zavrsena.
-Skripta na kraju sva merenja cuva unutar \textit{\textbf{.npy}} fajla kao matricu dimenzija $N_{nodes} X M_{samples}$.\footnote{Detanjnije se moze videti unutar repoa, 
+Nakon sto je merenje određenog čvora završeno, sakupljeni odbirci se čuvaju, prelazi se na sledeći čvor, sve dok sva merenja ne budu završena.
+Skripta na kraju, sva merenja čuva unutar \textit{\textbf{.npy}} fajla kao matricu dimenzija $N_{nodes} X M_{samples}$.\footnote{Detanjnije se može videti unutar repoa, 
 Diplomski\_rad/Python\_scripts/Measuring\_DCDC/acqureMulti.py}
 
 \vspace{1cm}
 
-Na ovaj nacin je napravljen grafik \ref{plot:Converter_Cycle_V&I}.
+Na ovaj način je napravljen grafik \ref{plot:Converter_Cycle_V&I}.
 
 
 \pagebreak
@@ -676,14 +676,14 @@ Na ovaj nacin je napravljen grafik \ref{plot:Converter_Cycle_V&I}.
     \begin{minipage}{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]{Resources/Images/Board_Front.jpg}
-        \caption{Prednja strana ploce}
+        \caption{Prednja strana ploče}
         \label{img:Board_Front}
     \end{minipage}
     \hfill
     \begin{minipage}{0.48\textwidth}
         \centering
         \includegraphics[width=\linewidth]{Resources/Images/Board_Back.jpg}
-        \caption{Zadnja strana ploce}
+        \caption{Zadnja strana ploče}
         \label{img:Board_back}
     \end{minipage}
     
