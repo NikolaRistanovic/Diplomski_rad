@@ -1,42 +1,147 @@
+#define MODE_SINGLE 1
+#define MODE_CONT 2
+#define ADC_MODE MODE_SINGLE
+#define ONESHOT_FINE 1
+
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "driver/mcpwm_prelude.h"
-#include <driver/gptimer.h>
+
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
-#include "soc/soc_caps.h"
+#include "freertos/timers.h"
+#include "freertos/semphr.h"
+
+#include "esp_timer.h"
 #include "esp_log.h"
+#include "driver/gpio.h"
+#include "hal/gpio_ll.h"
+
+#include "driver/mcpwm_prelude.h"
+
+#if ADC_MODE == MODE_SINGLE
 #include "esp_adc/adc_oneshot.h"
+#include "hal/adc_oneshot_hal.h"
+#include "hal/adc_hal_common.h"
+#include "esp_private/adc_share_hw_ctrl.h"
+#elif ADC_MODE == MODE_CONT
+#include "esp_adc/adc_continuous.h"
+#endif
+
 #include "esp_adc/adc_cali.h"
 #include "esp_adc/adc_cali_scheme.h"
+
+#include "led_strip.h"
 //Inspiration code : https://github.com/espressif/esp-idf/blob/v6.1/examples/peripherals/adc/oneshot_read/main/oneshot_read_main.c
 //Inspo 2 https://github.com/espressif/esp-idf/blob/v6.1/examples/peripherals/mcpwm/mcpwm_servo_control/main/mcpwm_servo_control_example_main.c
 
-
-const static char *TAG = "EXAMPLE";
-
-
-#define SERVO_PULSE_GPIO             5        // GPIO connects to the PWM signal line
-#define SERVO_TIMEBASE_RESOLUTION_HZ 1000000  // 1MHz, 1us per tick
-#define SERVO_TIMEBASE_PERIOD        2000    // 20000 ticks, 20ms
+#define CONFIG_BLINK_LED_STRIP_BACKEND_SPI 1
 
 
-#define CH1_GPIO 3
+const static char *TAG = "MPPT_SOFTWARE";
 
-int adc_raw;
+
+#define SW_RES          10000000  // 10MHz, 100ns per tick
+#define SW_PER_IMP      100       // 100 ticks per cycle, 100kHz
+
+#define F_SAMP SOC_ADC_SAMPLE_FREQ_THRES_HIGH
+
+#define LED_PIN 21
+
+#define GATE_PIN 1      //GPIO connected to MOSFET driver
+#define VIN_PIN 2       //GPIO for ADC channel connected to Vin voltage divider
+#define IIN_PIN 3       //GPIO for ADC channel connected to Iin current sensor
+#define VOUT_PIN 10     //GPIO for ADC channel connected to Vout voltage divider
+#define IOUT_PIN 9      //GPIO for ADC channel connected to Iout current sensor
+#define ALARM_PIN 8     //GPIO connected to Alarm pin of overvoltage detector (Tripped -> Low)
+#define RESET_PIN 7     //GPIO connected to Reset pin of overvoltage detector (Active LOW)
+
+
+static led_strip_handle_t led_strip;
+
+typedef struct {
+    int vin;
+    int iin;
+    int vout;
+    int iout;
+} data;
+
+data ADCdata;
+data Vdata;
 
 //ADC Config
-static adc_channel_t ADC_CH_NO;
+struct _CH_NO {
+    adc_channel_t vin;
+    adc_channel_t iin;
+    adc_channel_t vout;
+    adc_channel_t iout;
+} ADC_CH;
+
+uint8_t chNO[4];
+
+typedef struct adc_oneshot_unit_ctx_t {
+    adc_oneshot_hal_ctx_t hal;
+    uint32_t unit_id;
+    adc_ulp_mode_t ulp_mode;
+} adc_oneshot_unit_ctx_t;
+
 static adc_unit_t ADC_UNIT_NO = ADC_UNIT_1;
 
+adc_cali_handle_t cali_handle;
+
+adc_cali_curve_fitting_config_t cali_config = {
+    .unit_id = ADC_UNIT_1,
+    .atten = ADC_ATTEN_DB_12,
+    .bitwidth = ADC_BITWIDTH_12
+};
+
+//Oneshot ADC
+#if ADC_MODE == MODE_SINGLE
 adc_oneshot_unit_handle_t adc1_handle;
-adc_oneshot_unit_init_cfg_t init_config1 = {
+adc_oneshot_unit_init_cfg_t init_config = {
     .unit_id = ADC_UNIT_1};
 
 adc_oneshot_chan_cfg_t config = {
         .atten = ADC_ATTEN_DB_12,
         .bitwidth = ADC_BITWIDTH_12};
+#endif
+
+//Continuous ADC
+#if ADC_MODE == MODE_CONT
+
+adc_continuous_handle_t adc1_handle;
+
+adc_continuous_handle_cfg_t init_config = {
+    .max_store_buf_size = 8*SOC_ADC_DIGI_DATA_BYTES_PER_CONV,
+    .conv_frame_size = 4*SOC_ADC_DIGI_DATA_BYTES_PER_CONV
+};
+
+adc_digi_pattern_config_t pattern[4];
+
+adc_continuous_config_t config = {
+    .sample_freq_hz = F_SAMP,
+    .pattern_num = 4,
+    .adc_pattern = pattern,
+    .conv_mode = ADC_CONV_SINGLE_UNIT_1,
+    .format = ADC_DIGI_OUTPUT_FORMAT_TYPE1
+};
+
+
+bool conv_done_callback(adc_continuous_handle_t handle, const adc_continuous_evt_data_t *edata, void *user_data);
+
+
+
+adc_continuous_evt_cbs_t callbacks = {
+    .on_conv_done = conv_done_callback
+};
+                
+
+
+#endif
+
+// adc_continuous_handle_cfg_t config_c;
+
 
 //PWM config
 //Timer Config
@@ -44,8 +149,8 @@ mcpwm_timer_handle_t timer = NULL;
 mcpwm_timer_config_t timer_config = {
     .group_id = 0,
     .clk_src = MCPWM_TIMER_CLK_SRC_DEFAULT,
-    .resolution_hz = SERVO_TIMEBASE_RESOLUTION_HZ,
-    .period_ticks = SERVO_TIMEBASE_PERIOD,
+    .resolution_hz = SW_RES,
+    .period_ticks = SW_PER_IMP,
     .count_mode = MCPWM_TIMER_COUNT_MODE_UP};
 
 //Operator Config
@@ -61,18 +166,269 @@ mcpwm_comparator_config_t comparator_config = {
 //Generator Config
 mcpwm_gen_handle_t generator = NULL;
 mcpwm_generator_config_t generator_config = {
-    .gen_gpio_num = SERVO_PULSE_GPIO};
+    .gen_gpio_num = GATE_PIN};
+
+
+//---------------------------------------------//
+
+void adc_init();
+void pwm_init();
+void set_led(uint8_t R, uint8_t G, uint8_t B);
+void configure_led();
+bool sample_ADC(data* out);
+void setup_fine();
+void raw_to_mV(data *raw, data *voltages);
+
+void updateState(TimerHandle_t xTimer);
+
+
+volatile uint8_t kill_flag = 0;
+volatile uint64_t start_time;
+volatile uint64_t stop_time;
+
+TimerHandle_t xMainTimer;
+SemaphoreHandle_t xCaptureSemaphore;
+
+static portMUX_TYPE my_spinlock = portMUX_INITIALIZER_UNLOCKED;
+
+
+int16_t duty = 50;
+int8_t dir = 1;
+int8_t run = 0;
+int8_t ADCrun = 0;
+uint8_t show_samples = 0;
+bool valid;
 
 void app_main(void)
 {
 
-    //-------------ADC1 Config---------------//
-    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(3,&ADC_UNIT_NO,&ADC_CH_NO));
-    ESP_ERROR_CHECK(adc_oneshot_new_unit(&init_config1, &adc1_handle));
-    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CH_NO, &config));
-    ESP_LOGI(TAG, "Finished setting up ADC");
+    // //-------------ADC1 Config---------------//
+    ESP_LOGI(TAG,"FMAX : %d",SOC_ADC_SAMPLE_FREQ_THRES_HIGH);
+    ESP_LOGI(TAG,"FMIN : %d",SOC_ADC_SAMPLE_FREQ_THRES_LOW);
+    adc_init();
+
+    ESP_LOGI(TAG, "calibration scheme version is %s", "Curve Fitting");
+    ESP_ERROR_CHECK(adc_cali_create_scheme_curve_fitting(&cali_config, &cali_handle));
+
 
     //-------------MCPWM Config---------------//
+    pwm_init();
+
+    //-------------Config led-----------------//
+    configure_led();
+    set_led(255,0,0);
+
+    //--------------GPIO init-----------------//
+    gpio_set_direction(RESET_PIN,GPIO_MODE_OUTPUT);
+    gpio_set_direction(ALARM_PIN,GPIO_MODE_INPUT);
+
+
+    //----Set input stream to unbuffered------//
+    setvbuf(stdin, NULL, _IONBF, 0);
+
+
+    //RTOS shanenegans
+
+    xCaptureSemaphore = xSemaphoreCreateBinary();
+    if(xCaptureSemaphore == NULL){
+        ESP_LOGI("RTOS","Failed to create semaphore");
+    };
+    
+    
+    //---Create and start RTOS timer----------//
+    xMainTimer = xTimerCreate("Main Timer",pdMS_TO_TICKS(10),pdTRUE,NULL,updateState);
+    if(xMainTimer == NULL){
+        ESP_LOGI("RTOS","Failed to create timer");
+    };
+
+    ESP_LOGI(TAG,"Press 'r' to start/resume, press 's' to stop");
+    
+    while (1) {
+        int c = getchar();
+
+        if((char)c == 's'){xTimerStop(xMainTimer,0) ;set_led(255,0,0);ESP_LOGI(TAG,"STOPPED");};
+        if((char)c == 'r'){xTimerStart(xMainTimer,0);set_led(0,255,0);ESP_LOGI(TAG,"RUNNING");};
+        if((char)c == 'a'){run = !run;};
+        if((char)c == 't'){show_samples = !show_samples;};
+
+        
+        vTaskDelay(pdMS_TO_TICKS(100));
+    }
+
+    #if ADC_MODE == MODE_SINGLE
+    ESP_ERROR_CHECK(adc_oneshot_del_unit(adc1_handle));
+    #elif ADC_MODE == MODE_CONT
+    ESP_ERROR_CHECK(adc_continuous_deinit(adc1_handle));
+    #endif
+}
+
+
+void updateState(TimerHandle_t xTimer){
+
+    #if ADC_MODE == MODE_SINGLE
+        //Just in case Unit settings
+        setup_fine();
+        
+
+        taskENTER_CRITICAL(&my_spinlock);
+
+        mcpwm_generator_set_force_level(generator,0,true);
+        valid = sample_ADC(&ADCdata);
+        mcpwm_generator_set_force_level(generator,-1,true);
+
+        taskEXIT_CRITICAL(&my_spinlock);
+
+        raw_to_mV(&ADCdata, &Vdata);
+
+        if(show_samples){
+            printf("VI : %d, II : %d, VO : %d, IO : %d\n",Vdata.vin,Vdata.iin,Vdata.vout,Vdata.iout);
+            printf("%d\n",valid);
+        }
+
+
+    #elif ADC_MODE == MODE_CONT
+        adc_continuous_start(adc1_handle);
+
+        mcpwm_generator_set_force_level(generator,0,true);
+        xSemaphoreTake(xCaptureSemaphore,portMAX_DELAY);
+        mcpwm_generator_set_force_level(generator,-1,true);
+
+        adc_continuous_stop(adc1_handle);
+    #endif
+
+
+    
+
+
+    
+    
+    mcpwm_comparator_set_compare_value(comparator, SW_PER_IMP*duty/100);
+    if(run){
+        printf("Duty : %d\n",duty);
+        duty+=dir;
+        if(duty >= 100){dir = -1;};
+        if(duty <= 0){dir = 1;};
+    }
+
+}
+
+
+
+
+
+#if ADC_MODE == MODE_SINGLE
+void adc_init(){
+    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(VIN_PIN,  &ADC_UNIT_NO,&(ADC_CH.vin)));
+    chNO[0] = ADC_CH.vin;
+    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(IIN_PIN,  &ADC_UNIT_NO,&(ADC_CH.iin)));
+    chNO[1] = ADC_CH.iin;
+    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(VOUT_PIN, &ADC_UNIT_NO,&(ADC_CH.vout)));
+    chNO[2] = ADC_CH.vout;
+    ESP_ERROR_CHECK(adc_oneshot_io_to_channel(IOUT_PIN, &ADC_UNIT_NO,&(ADC_CH.iout)));
+    chNO[3] = ADC_CH.iout;
+
+    ESP_ERROR_CHECK(adc_oneshot_new_unit(&init_config, &adc1_handle));
+
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CH.vin, &config));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CH.iin, &config));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CH.vout, &config));
+    ESP_ERROR_CHECK(adc_oneshot_config_channel(adc1_handle, ADC_CH.iout, &config));
+    ESP_LOGI(TAG, "Finished setting up ADC");
+}
+
+    #if ONESHOT_FINE == 0
+        static portMUX_TYPE my_spinlock = portMUX_INITIALIZER_UNLOCKED;
+        void sample_ADC(){
+            taskENTER_CRITICAL(&my_spinlock);
+            adc_oneshot_read(adc1_handle, ADC_CH.vin,   &data.vin);
+            adc_oneshot_read(adc1_handle, ADC_CH.iin,   &data.iin);
+            adc_oneshot_read(adc1_handle, ADC_CH.vout,  &data.vout);
+            adc_oneshot_read(adc1_handle, ADC_CH.iout,  &data.iout);
+            taskEXIT_CRITICAL(&my_spinlock);
+        }
+    #elif ONESHOT_FINE == 1
+        void setup_fine(){
+            adc_ll_set_sar_clk_div(ADC_UNIT_1, ADC_LL_SAR_CLK_DIV_DEFAULT(ADC_UNIT_1));
+            adc_oneshot_ll_output_invert(ADC_UNIT_1, ADC_LL_DATA_INVERT_DEFAULT(ADC_UNIT_1));
+            adc_hal_calibration_init(ADC_UNIT_1);
+            adc_set_hw_calibration_code(ADC_UNIT_1, ADC_ATTEN_DB_12);
+            adc_oneshot_ll_set_atten(ADC_UNIT_1, ADC_CH.vin, ADC_ATTEN_DB_12);
+            adc_oneshot_ll_set_atten(ADC_UNIT_1, ADC_CH.iin, ADC_ATTEN_DB_12);
+            adc_oneshot_ll_set_atten(ADC_UNIT_1, ADC_CH.vout, ADC_ATTEN_DB_12);
+            adc_oneshot_ll_set_atten(ADC_UNIT_1, ADC_CH.iout, ADC_ATTEN_DB_12);
+            adc_hal_set_controller(ADC_UNIT_1, (&(adc1_handle->hal))->work_mode);
+
+        }
+
+        bool sample_ADC(data* out){
+            bool valid = true;
+
+            adc_oneshot_ll_set_channel(ADC_UNIT_1, ADC_CH.vin);         //Upis u registar
+            valid |= adc_oneshot_hal_convert(&(adc1_handle->hal), &(out->vin));
+
+            adc_oneshot_ll_set_channel(ADC_UNIT_1, ADC_CH.iin);
+            valid |= adc_oneshot_hal_convert(&(adc1_handle->hal), &(out->iin));
+
+            adc_oneshot_ll_set_channel(ADC_UNIT_1, ADC_CH.vout);
+            valid |= adc_oneshot_hal_convert(&(adc1_handle->hal), &(out->vout));
+
+            adc_oneshot_ll_set_channel(ADC_UNIT_1, ADC_CH.iout);
+            valid |= adc_oneshot_hal_convert(&(adc1_handle->hal), &(out->iout));
+            return valid;
+        }
+
+        void raw_to_mV(data *raw, data *voltages){
+            adc_cali_raw_to_voltage(cali_handle, raw->vin,    &voltages->vin  );
+            adc_cali_raw_to_voltage(cali_handle, raw->iin,    &voltages->iin  );
+            adc_cali_raw_to_voltage(cali_handle, raw->vout,   &voltages->vout );
+            adc_cali_raw_to_voltage(cali_handle, raw->iout,   &voltages->iout );
+        }
+
+    #endif
+
+#elif ADC_MODE == MODE_CONT
+void adc_init(){
+    ESP_ERROR_CHECK(adc_continuous_io_to_channel(VIN_PIN,  &ADC_UNIT_NO,&(ADC_CH.vin)));
+    ESP_ERROR_CHECK(adc_continuous_io_to_channel(IIN_PIN,  &ADC_UNIT_NO,&(ADC_CH.iin)));
+    ESP_ERROR_CHECK(adc_continuous_io_to_channel(VOUT_PIN, &ADC_UNIT_NO,&(ADC_CH.vout)));
+    ESP_ERROR_CHECK(adc_continuous_io_to_channel(IOUT_PIN, &ADC_UNIT_NO,&(ADC_CH.iout)));
+
+    for(int i =0;i<4;i++){
+        pattern[i].atten = ADC_ATTEN_DB_12;
+        pattern[i].unit  = ADC_UNIT_1;
+        pattern[i].bit_width = ADC_BITWIDTH_12;
+        
+    }
+
+    pattern[0].channel=ADC_CH.vin;
+    pattern[1].channel=ADC_CH.iin;
+    pattern[2].channel=ADC_CH.vout;
+    pattern[3].channel=ADC_CH.iout;
+
+    config.adc_pattern = pattern;
+
+    ESP_ERROR_CHECK(adc_continuous_new_handle(&init_config, &adc1_handle));
+    ESP_ERROR_CHECK(adc_continuous_config(adc1_handle,&config));
+    ESP_ERROR_CHECK(adc_continuous_register_event_callbacks(adc1_handle,&callbacks,NULL));
+    // ESP_ERROR_CHECK(adc_continuous_stop(adc1_handle));
+    ESP_LOGI(TAG,"Setup continuous ADC");
+
+}
+
+void sample_ADC(){
+
+}
+bool conv_done_callback(adc_continuous_handle_t handle, const adc_continuous_evt_data_t *edata, void *user_data){
+    xSemaphoreGiveFromISR(xCaptureSemaphore,NULL);
+    portYIELD_FROM_ISR(pdTRUE);
+    return true;
+}
+#endif
+
+
+
+
+void pwm_init(){
     //Create timer
     ESP_ERROR_CHECK(mcpwm_new_timer(&timer_config, &timer));
 
@@ -97,18 +453,31 @@ void app_main(void)
     ESP_ERROR_CHECK(mcpwm_timer_enable(timer));
     ESP_ERROR_CHECK(mcpwm_timer_start_stop(timer, MCPWM_TIMER_START_NO_STOP));
     //Enable timer and start complete
+}
 
+void set_led(uint8_t R, uint8_t G, uint8_t B)
+{
+    /* Set the LED pixel using RGB from 0 (0%) to 255 (100%) for each color */
+    led_strip_set_pixel(led_strip, 0, G, R, B);
+    /* Refresh the strip to send data */
+    led_strip_refresh(led_strip);
+}
 
-
-    while (1) {
-        ESP_ERROR_CHECK(adc_oneshot_read(adc1_handle, ADC_CH_NO, &adc_raw));
-        ESP_LOGI(TAG, "ADC%d Channel[%d] Raw Data: %d", ADC_UNIT_1 + 1, ADC_CH_NO, adc_raw);
-
-        ESP_ERROR_CHECK(mcpwm_comparator_set_compare_value(comparator, SERVO_TIMEBASE_PERIOD*adc_raw/4095));
-        
-        vTaskDelay(pdMS_TO_TICKS(10));
-    }
-
-    ESP_ERROR_CHECK(adc_oneshot_del_unit(adc1_handle));
+void configure_led()
+{
+    /* LED strip initialization with the GPIO and pixels number*/
+    led_strip_config_t strip_config = {
+        .strip_gpio_num = LED_PIN,
+        .max_leds = 1, // at least one LED on board
+    };
+   
+    led_strip_spi_config_t spi_config = {
+        .spi_bus = SPI2_HOST,
+        .flags.with_dma = true,
+    };
+    ESP_ERROR_CHECK(led_strip_new_spi_device(&strip_config, &spi_config, &led_strip));
+    led_strip_clear(led_strip);
+    ESP_LOGI(TAG,"Configured LED");
 
 }
+
