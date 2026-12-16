@@ -1,0 +1,224 @@
+[0;32mI (11611) MPPT_SOFTWARE: RUNNING[0m
+[0;32mI (12611) MPPT_SOFTWARE: timestamp[0m
+VI : 01126, II : 00105, VO : 00732, IO : 00101
+[0;32mI (13611) MPPT_SOFTWARE: timestamp[0m
+PI : 0218, PO : 0137, D : 000
+[0;32mI (14611) MPPT_SOFTWARE: timestamp[0m
+PI : 0263, PO : 0165, D : 000
+[0;32mI (15611) MPPT_SOFTWARE: Climber is ON[0m
+[0;32mI (15611) MPPT_SOFTWARE: timestamp[0m
+PI : 0282, PO : 0176, D : 000
+[0;32mI (16611) MPPT_SOFTWARE: timestamp[0m
+PI : 0295, PO : 0189, D : 002
+[0;32mI (17611) MPPT_SOFTWARE: timestamp[0m
+PI : 0307, PO : 0196, D : 004
+[0;32mI (18611) MPPT_SOFTWARE: timestamp[0m
+PI : 0315, PO : 0201, D : 006
+[0;32mI (19611) MPPT_SOFTWARE: timestamp[0m
+PI : 0324, PO : 0208, D : 008
+[0;32mI (20611) MPPT_SOFTWARE: timestamp[0m
+PI : 0334, PO : 0223, D : 010
+[0;32mI (21611) MPPT_SOFTWARE: timestamp[0m
+PI : 0345, PO : 0238, D : 012
+[0;32mI (22611) MPPT_SOFTWARE: timestamp[0m
+PI : 0359, PO : 0243, D : 014
+[0;32mI (23611) MPPT_SOFTWARE: timestamp[0m
+PI : 0376, PO : 0259, D : 016
+[0;32mI (24611) MPPT_SOFTWARE: timestamp[0m
+PI : 0390, PO : 0272, D : 018
+[0;32mI (25611) MPPT_SOFTWARE: timestamp[0m
+PI : 0401, PO : 0283, D : 020
+[0;32mI (26611) MPPT_SOFTWARE: timestamp[0m
+PI : 0413, PO : 0296, D : 022
+[0;32mI (27611) MPPT_SOFTWARE: timestamp[0m
+PI : 0429, PO : 0314, D : 024
+[0;32mI (28611) MPPT_SOFTWARE: timestamp[0m
+PI : 0454, PO : 0333, D : 026
+[0;32mI (29611) MPPT_SOFTWARE: timestamp[0m
+PI : 0480, PO : 0349, D : 028
+[0;32mI (30611) MPPT_SOFTWARE: timestamp[0m
+PI : 0502, PO : 0362, D : 030
+[0;32mI (31611) MPPT_SOFTWARE: timestamp[0m
+PI : 0517, PO : 0375, D : 032
+[0;32mI (32611) MPPT_SOFTWARE: timestamp[0m
+PI : 0532, PO : 0389, D : 034
+[0;32mI (33611) MPPT_SOFTWARE: timestamp[0m
+PI : 0565, PO : 0403, D : 036
+[0;32mI (34611) MPPT_SOFTWARE: timestamp[0m
+PI : 0600, PO : 0428, D : 038
+[0;32mI (35611) MPPT_SOFTWARE: timestamp[0m
+PI : 0624, PO : 0451, D : 040
+[0;32mI (36611) MPPT_SOFTWARE: timestamp[0m
+PI : 0656, PO : 0474, D : 042
+[0;32mI (37611) MPPT_SOFTWARE: timestamp[0m
+PI : 0681, PO : 0500, D : 044
+[0;32mI (38611) MPPT_SOFTWARE: timestamp[0m
+PI : 0667, PO : 0488, D : 046
+[0;32mI (39611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0509, D : 044
+[0;32mI (40611) MPPT_SOFTWARE: timestamp[0m
+PI : 0673, PO : 0507, D : 042
+[0;32mI (41611) MPPT_SOFTWARE: timestamp[0m
+PI : 0686, PO : 0514, D : 044
+[0;32mI (42611) MPPT_SOFTWARE: timestamp[0m
+PI : 0667, PO : 0491, D : 046
+[0;32mI (43611) MPPT_SOFTWARE: timestamp[0m
+PI : 0684, PO : 0510, D : 044
+[0;32mI (44611) MPPT_SOFTWARE: timestamp[0m
+PI : 0677, PO : 0503, D : 042
+[0;32mI (45611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0521, D : 044
+[0;32mI (46611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0502, D : 046
+[0;32mI (47611) MPPT_SOFTWARE: timestamp[0m
+PI : 0688, PO : 0516, D : 044
+[0;32mI (48611) MPPT_SOFTWARE: timestamp[0m
+PI : 0678, PO : 0504, D : 042
+[0;32mI (49611) MPPT_SOFTWARE: timestamp[0m
+PI : 0688, PO : 0519, D : 044
+[0;32mI (50611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0493, D : 046
+[0;32mI (51611) MPPT_SOFTWARE: timestamp[0m
+PI : 0688, PO : 0505, D : 044
+[0;32mI (52611) MPPT_SOFTWARE: timestamp[0m
+PI : 0681, PO : 0495, D : 042
+[0;32mI (53611) MPPT_SOFTWARE: timestamp[0m
+PI : 0689, PO : 0504, D : 044
+[0;32mI (54611) MPPT_SOFTWARE: timestamp[0m
+PI : 0669, PO : 0493, D : 046
+[0;32mI (55611) MPPT_SOFTWARE: timestamp[0m
+PI : 0685, PO : 0510, D : 044
+[0;32mI (56611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0499, D : 042
+[0;32mI (57611) MPPT_SOFTWARE: timestamp[0m
+PI : 0689, PO : 0508, D : 044
+[0;32mI (58611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0492, D : 046
+[0;32mI (59611) MPPT_SOFTWARE: timestamp[0m
+PI : 0685, PO : 0511, D : 044
+[0;32mI (60611) MPPT_SOFTWARE: timestamp[0m
+PI : 0676, PO : 0501, D : 042
+[0;32mI (61611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0515, D : 044
+[0;32mI (62611) MPPT_SOFTWARE: timestamp[0m
+PI : 0669, PO : 0493, D : 046
+[0;32mI (63611) MPPT_SOFTWARE: timestamp[0m
+PI : 0687, PO : 0507, D : 044
+[0;32mI (64611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0501, D : 042
+[0;32mI (65611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0515, D : 044
+[0;32mI (66611) MPPT_SOFTWARE: timestamp[0m
+PI : 0667, PO : 0491, D : 046
+[0;32mI (67611) MPPT_SOFTWARE: timestamp[0m
+PI : 0684, PO : 0513, D : 044
+[0;32mI (68611) MPPT_SOFTWARE: timestamp[0m
+PI : 0675, PO : 0500, D : 042
+[0;32mI (69611) MPPT_SOFTWARE: timestamp[0m
+PI : 0688, PO : 0514, D : 044
+[0;32mI (70611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0493, D : 046
+[0;32mI (71611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0502, D : 044
+[0;32mI (72611) MPPT_SOFTWARE: timestamp[0m
+PI : 0672, PO : 0490, D : 042
+[0;32mI (73611) MPPT_SOFTWARE: timestamp[0m
+PI : 0687, PO : 0508, D : 044
+[0;32mI (74611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0491, D : 046
+[0;32mI (75611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0505, D : 044
+[0;32mI (76611) MPPT_SOFTWARE: timestamp[0m
+PI : 0675, PO : 0494, D : 042
+[0;32mI (77611) MPPT_SOFTWARE: timestamp[0m
+PI : 0685, PO : 0502, D : 044
+[0;32mI (78611) MPPT_SOFTWARE: timestamp[0m
+PI : 0667, PO : 0485, D : 046
+[0;32mI (79611) MPPT_SOFTWARE: timestamp[0m
+PI : 0681, PO : 0506, D : 044
+[0;32mI (80611) MPPT_SOFTWARE: timestamp[0m
+PI : 0672, PO : 0492, D : 042
+[0;32mI (81611) MPPT_SOFTWARE: timestamp[0m
+PI : 0686, PO : 0517, D : 044
+[0;32mI (82611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0498, D : 046
+[0;32mI (83611) MPPT_SOFTWARE: timestamp[0m
+PI : 0683, PO : 0511, D : 044
+[0;32mI (84611) MPPT_SOFTWARE: timestamp[0m
+PI : 0682, PO : 0494, D : 042
+[0;32mI (85611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0512, D : 044
+[0;32mI (86611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0496, D : 046
+[0;32mI (87611) MPPT_SOFTWARE: timestamp[0m
+PI : 0687, PO : 0507, D : 044
+[0;32mI (88611) MPPT_SOFTWARE: timestamp[0m
+PI : 0680, PO : 0500, D : 042
+[0;32mI (89611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0517, D : 044
+[0;32mI (90611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0500, D : 046
+[0;32mI (91611) MPPT_SOFTWARE: timestamp[0m
+PI : 0685, PO : 0518, D : 044
+[0;32mI (92611) MPPT_SOFTWARE: timestamp[0m
+PI : 0680, PO : 0505, D : 042
+[0;32mI (93611) MPPT_SOFTWARE: timestamp[0m
+PI : 0687, PO : 0512, D : 044
+[0;32mI (94611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0496, D : 046
+[0;32mI (95611) MPPT_SOFTWARE: timestamp[0m
+PI : 0682, PO : 0511, D : 044
+[0;32mI (96611) MPPT_SOFTWARE: timestamp[0m
+PI : 0675, PO : 0494, D : 042
+[0;32mI (97611) MPPT_SOFTWARE: timestamp[0m
+PI : 0689, PO : 0508, D : 044
+[0;32mI (98611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0494, D : 046
+[0;32mI (99611) MPPT_SOFTWARE: timestamp[0m
+PI : 0685, PO : 0509, D : 044
+[0;32mI (100611) MPPT_SOFTWARE: timestamp[0m
+PI : 0678, PO : 0492, D : 042
+[0;32mI (101611) MPPT_SOFTWARE: timestamp[0m
+PI : 0687, PO : 0505, D : 044
+[0;32mI (102611) MPPT_SOFTWARE: timestamp[0m
+PI : 0667, PO : 0489, D : 046
+[0;32mI (103611) MPPT_SOFTWARE: timestamp[0m
+PI : 0682, PO : 0501, D : 044
+[0;32mI (104611) MPPT_SOFTWARE: timestamp[0m
+PI : 0677, PO : 0495, D : 042
+[0;32mI (105611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0510, D : 044
+[0;32mI (106611) MPPT_SOFTWARE: timestamp[0m
+PI : 0668, PO : 0494, D : 046
+[0;32mI (107611) MPPT_SOFTWARE: timestamp[0m
+PI : 0684, PO : 0509, D : 044
+[0;32mI (108611) MPPT_SOFTWARE: timestamp[0m
+PI : 0681, PO : 0499, D : 042
+[0;32mI (109611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0520, D : 044
+[0;32mI (110611) MPPT_SOFTWARE: timestamp[0m
+PI : 0669, PO : 0496, D : 046
+[0;32mI (111611) MPPT_SOFTWARE: timestamp[0m
+PI : 0686, PO : 0511, D : 044
+[0;32mI (112611) MPPT_SOFTWARE: timestamp[0m
+PI : 0682, PO : 0499, D : 042
+[0;32mI (113611) MPPT_SOFTWARE: timestamp[0m
+PI : 0691, PO : 0508, D : 044
+[0;32mI (114611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0495, D : 046
+[0;32mI (115611) MPPT_SOFTWARE: timestamp[0m
+PI : 0686, PO : 0509, D : 044
+[0;32mI (116611) MPPT_SOFTWARE: timestamp[0m
+PI : 0682, PO : 0507, D : 042
+[0;32mI (117611) MPPT_SOFTWARE: timestamp[0m
+PI : 0690, PO : 0517, D : 044
+[0;32mI (118611) MPPT_SOFTWARE: timestamp[0m
+PI : 0670, PO : 0500, D : 046
+[0;32mI (119611) MPPT_SOFTWARE: timestamp[0m
+PI : 0688, PO : 0518, D : 044
+[0;32mI (120611) MPPT_SOFTWARE: timestamp[0m
+PI : 0680, PO : 0501, D : 042
+[0;32mI (121611) MPPT_SOFTWARE: timestamp[0m
+PI : 0689, PO : 0508, D : 044
+[0;32mI (122511) MPPT_SOFTWARE: STOPPED[0m
+[0;32mI (122911) MPPT_SOFTWARE: Duty set to 0[0m

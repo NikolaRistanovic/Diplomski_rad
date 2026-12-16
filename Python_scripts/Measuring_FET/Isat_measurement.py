@@ -15,7 +15,7 @@ matplotlib.use("qt5agg")
 
 print("Starting script........")
 osc = DCD_DAQ.osciloscope()
-siggen = Siggen_driver.siggen()
+# siggen = Siggen_driver.siggen()
 print("Initiated equpment")
 
 
@@ -34,14 +34,14 @@ samplesPadded[1] = (samples[1] *5/2048 - osc.getChannelData(2).position)*osc.get
 
 timebase = (np.arange(len(samplesPadded[0])) - len(samplesPadded[0])//2)/osc.sampleRate
 
-# filename = f"savesRandom/IsatMeasurement.npy"
-# np.save(filename,samplesPadded)
-# print(f"saved file {filename}\n\n")
+filename = f"solarPanel3.npy"
+np.save(filename,samplesPadded)
+print(f"saved file {filename}\n\n")
 
-Resistance = 0.1
+Resistance = 5
 
-voltage = samplesPadded[1]
-Vload = samplesPadded[0] - samplesPadded[1]
+voltage = samplesPadded[0]
+Vload = samplesPadded[1]
 current = Vload/Resistance
 power = voltage*current
 Pload = Vload*current

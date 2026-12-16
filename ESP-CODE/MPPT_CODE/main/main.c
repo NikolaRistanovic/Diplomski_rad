@@ -210,6 +210,8 @@ uint8_t show_samples = 0;
 uint8_t show_power = 0;
 uint8_t hClimb = 0;
 uint8_t filter = 1;
+int8_t climbStep = 5;
+
 bool valid;
 
 void app_main(void)
@@ -264,12 +266,12 @@ void app_main(void)
         if((char)c == 'r'){xTimerStart(xMainTimer,0);run=1;ESP_LOGI(TAG,"RUNNING");};
 
         if(!kill || !hClimb){
-            if((char)c == 'd' && duty > 0)  {duty -= 10;    ESP_LOGI(TAG,"Duty set to %d",duty);};
-            if((char)c == 'D' && duty < maxDuty) {duty += 10;    ESP_LOGI(TAG,"Duty set to %d",duty);};
+            if((char)c == 'd' && duty > 0)  {duty -= 1;    ESP_LOGI(TAG,"Duty set to %d",duty);};
+            if((char)c == 'D' && duty < maxDuty) {duty += 1;    ESP_LOGI(TAG,"Duty set to %d",duty);};
         }
         
         
-        if((char)c == 'k')              {duty=0;kill=1; ESP_LOGI(TAG,"Duty set to %d",duty);};
+        if((char)c == 'k'){duty=0;kill=1; ESP_LOGI(TAG,"Duty set to %d",duty);};
 
         
         if((char)c == 'f'){filter = 0;ESP_LOGI(TAG,"Filter is OFF");};
@@ -277,6 +279,9 @@ void app_main(void)
 
         if((char)c == 'c'){hClimb = 0;ESP_LOGI(TAG,"Climber is OFF");};
         if((char)c == 'C'){hClimb = 1;ESP_LOGI(TAG,"Climber is ON");};
+
+        if((char)c == 'v' && climbStep > 0) {climbStep--;ESP_LOGI(TAG,"Climb step set to %d",climbStep);};
+        if((char)c == 'V' && climbStep < 10){climbStep++;ESP_LOGI(TAG,"Climb step set to %d",climbStep);};
 
 
         if((char)c == 't'){show_samples = !show_samples;};
@@ -303,7 +308,6 @@ uint32_t Pin;
 uint32_t Pin_old;
 uint32_t Pout;
 int8_t climbDir = 1;
-int8_t climbStep = 5;
 
 uint8_t counter = 0;
 
@@ -350,8 +354,9 @@ void updateState(TimerHandle_t xTimer){
     Pout = (uint32_t)(avgmV.vout*avgmV.iout);
 
     if(show_samples){
+        ESP_LOGI(TAG,"timestamp");
         if(!show_power){
-        printf("VI : %05d, II : %05d, VO : %05d, IO : %05d\n",dataOut.vin,dataOut.iin,dataOut.vout,dataOut.iout);
+        printf("VI : %05d, II : %05d, VO : %05d, IO : %05d, D : %05d\n",dataOut.vin,dataOut.iin,dataOut.vout,dataOut.iout,duty);
         }else{
         printf("PI : %04d, PO : %04d, D : %03d\n",dataOut.vin*dataOut.iin/1000,dataOut.vout*dataOut.iout/1000,duty);
         }
@@ -361,10 +366,13 @@ void updateState(TimerHandle_t xTimer){
     if(hClimb){
         if(Pin <= Pin_old){climbDir = -climbDir;};
         duty = duty + climbDir*climbStep;
-        if(duty < 0){duty = 0;};
-        if(duty > maxDuty){duty = maxDuty;};
     }
+
     Pin_old = Pin;
+
+
+    if(duty < 0){duty = 0;};
+    if(duty > maxDuty){duty = maxDuty;};
 
 
     
