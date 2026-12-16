@@ -67,6 +67,13 @@ typedef struct {
     int iout;
 } data;
 
+typedef struct {
+    float vin;
+    float iin;
+    float vout;
+    float iout;
+} dataA;
+
 data ADCdata;
 data Vdata;
 
@@ -178,6 +185,7 @@ void configure_led();
 bool sample_ADC(data* out);
 void setup_fine();
 void raw_to_mV(data *raw, data *voltages);
+void updateLed();
 
 void updateState(TimerHandle_t xTimer);
 
@@ -192,11 +200,16 @@ SemaphoreHandle_t xCaptureSemaphore;
 static portMUX_TYPE my_spinlock = portMUX_INITIALIZER_UNLOCKED;
 
 
-int16_t duty = 50;
-int8_t dir = 1;
+int16_t duty = 0;
+const int16_t maxDuty = 70;
+uint16_t iinoffset = 2538;
+uint16_t ioutoffset = 2543;
+int8_t kill = 0;
 int8_t run = 0;
-int8_t ADCrun = 0;
 uint8_t show_samples = 0;
+uint8_t show_power = 0;
+uint8_t hClimb = 0;
+uint8_t filter = 1;
 bool valid;
 
 void app_main(void)
@@ -219,6 +232,7 @@ void app_main(void)
     set_led(255,0,0);
 
     //--------------GPIO init-----------------//
+    gpio_set_level(RESET_PIN,1);
     gpio_set_direction(RESET_PIN,GPIO_MODE_OUTPUT);
     gpio_set_direction(ALARM_PIN,GPIO_MODE_INPUT);
 
@@ -246,10 +260,29 @@ void app_main(void)
     while (1) {
         int c = getchar();
 
-        if((char)c == 's'){xTimerStop(xMainTimer,0) ;set_led(255,0,0);ESP_LOGI(TAG,"STOPPED");};
-        if((char)c == 'r'){xTimerStart(xMainTimer,0);set_led(0,255,0);ESP_LOGI(TAG,"RUNNING");};
-        if((char)c == 'a'){run = !run;};
+        if((char)c == 's'){xTimerStop(xMainTimer,0) ;run=0;ESP_LOGI(TAG,"STOPPED");};
+        if((char)c == 'r'){xTimerStart(xMainTimer,0);run=1;ESP_LOGI(TAG,"RUNNING");};
+
+        if(!kill || !hClimb){
+            if((char)c == 'd' && duty > 0)  {duty -= 10;    ESP_LOGI(TAG,"Duty set to %d",duty);};
+            if((char)c == 'D' && duty < maxDuty) {duty += 10;    ESP_LOGI(TAG,"Duty set to %d",duty);};
+        }
+        
+        
+        if((char)c == 'k')              {duty=0;kill=1; ESP_LOGI(TAG,"Duty set to %d",duty);};
+
+        
+        if((char)c == 'f'){filter = 0;ESP_LOGI(TAG,"Filter is OFF");};
+        if((char)c == 'F'){filter = 1;ESP_LOGI(TAG,"Filter is ON");};
+
+        if((char)c == 'c'){hClimb = 0;ESP_LOGI(TAG,"Climber is OFF");};
+        if((char)c == 'C'){hClimb = 1;ESP_LOGI(TAG,"Climber is ON");};
+
+
         if((char)c == 't'){show_samples = !show_samples;};
+        if((char)c == 'p'){show_power = !show_power;};
+
+        updateLed();
 
         
         vTaskDelay(pdMS_TO_TICKS(100));
@@ -262,57 +295,113 @@ void app_main(void)
     #endif
 }
 
+dataA avgmV;
+data dataOut;
+float k = 1;
+
+uint32_t Pin;
+uint32_t Pin_old;
+uint32_t Pout;
+int8_t climbDir = 1;
+int8_t climbStep = 5;
+
+uint8_t counter = 0;
 
 void updateState(TimerHandle_t xTimer){
 
-    #if ADC_MODE == MODE_SINGLE
-        //Just in case Unit settings
-        setup_fine();
-        
+    
+    //Just in case Unit settings
+    setup_fine();
+    
+    //Measuring sensors
+    taskENTER_CRITICAL(&my_spinlock);
 
-        taskENTER_CRITICAL(&my_spinlock);
+    mcpwm_generator_set_force_level(generator,0,true);
+    valid = sample_ADC(&ADCdata);
+    mcpwm_generator_set_force_level(generator,-1,true);
 
-        mcpwm_generator_set_force_level(generator,0,true);
-        valid = sample_ADC(&ADCdata);
-        mcpwm_generator_set_force_level(generator,-1,true);
+    taskEXIT_CRITICAL(&my_spinlock);
+    //End measuring sensors
 
-        taskEXIT_CRITICAL(&my_spinlock);
 
-        raw_to_mV(&ADCdata, &Vdata);
+    //Signal conditioning
+    raw_to_mV(&ADCdata, &Vdata);
 
-        if(show_samples){
-            printf("VI : %d, II : %d, VO : %d, IO : %d\n",Vdata.vin,Vdata.iin,Vdata.vout,Vdata.iout);
-            printf("%d\n",valid);
+    avgmV.vin   = (avgmV.vin  *(100-k)+(float)Vdata.vin  *k)/100;
+    avgmV.iin   = (avgmV.iin  *(100-k)+(float)Vdata.iin  *k)/100;
+    avgmV.vout  = (avgmV.vout *(100-k)+(float)Vdata.vout *k)/100;
+    avgmV.iout  = (avgmV.iout *(100-k)+(float)Vdata.iout *k)/100;
+
+    if(filter){
+        dataOut.vin      = (int)avgmV.vin;
+        dataOut.iin      = (int)avgmV.iin;
+        dataOut.vout     = (int)avgmV.vout;
+        dataOut.iout     = (int)avgmV.iout;
+    }else{
+        dataOut = Vdata;
+    };
+    //End signal conditioning
+
+    counter++;
+    if(counter < 100){return;};
+    counter = 0;
+
+    Pin = (uint32_t)(avgmV.vin*avgmV.iin);
+    Pout = (uint32_t)(avgmV.vout*avgmV.iout);
+
+    if(show_samples){
+        if(!show_power){
+        printf("VI : %05d, II : %05d, VO : %05d, IO : %05d\n",dataOut.vin,dataOut.iin,dataOut.vout,dataOut.iout);
+        }else{
+        printf("PI : %04d, PO : %04d, D : %03d\n",dataOut.vin*dataOut.iin/1000,dataOut.vout*dataOut.iout/1000,duty);
         }
-
-
-    #elif ADC_MODE == MODE_CONT
-        adc_continuous_start(adc1_handle);
-
-        mcpwm_generator_set_force_level(generator,0,true);
-        xSemaphoreTake(xCaptureSemaphore,portMAX_DELAY);
-        mcpwm_generator_set_force_level(generator,-1,true);
-
-        adc_continuous_stop(adc1_handle);
-    #endif
-
-
-    
-
-
-    
-    
-    mcpwm_comparator_set_compare_value(comparator, SW_PER_IMP*duty/100);
-    if(run){
-        printf("Duty : %d\n",duty);
-        duty+=dir;
-        if(duty >= 100){dir = -1;};
-        if(duty <= 0){dir = 1;};
     }
+
+
+    if(hClimb){
+        if(Pin <= Pin_old){climbDir = -climbDir;};
+        duty = duty + climbDir*climbStep;
+        if(duty < 0){duty = 0;};
+        if(duty > maxDuty){duty = maxDuty;};
+    }
+    Pin_old = Pin;
+
+
+    
+    if(!kill){
+        mcpwm_comparator_set_compare_value(comparator, SW_PER_IMP*duty/100);
+    }else{
+        mcpwm_comparator_set_compare_value(comparator, SW_PER_IMP*0/100);
+
+    }
+    
 
 }
 
+void updateLed(){
+    uint16_t lstate=0;
+    lstate |=  (run << 0);
+    lstate |=  (hClimb << 1);
 
+    switch(lstate & 0x03){
+        case 0:
+            set_led(0,0,50);
+            break;
+        case 1:
+            set_led(0,50,0);
+            break;
+        case 2:
+            set_led(50,0,50);
+            break;
+        case 3:
+            set_led(50,50,0);
+            break;
+
+    }
+
+
+
+}
 
 
 
@@ -377,11 +466,29 @@ void adc_init(){
             return valid;
         }
 
+        
+
         void raw_to_mV(data *raw, data *voltages){
-            adc_cali_raw_to_voltage(cali_handle, raw->vin,    &voltages->vin  );
-            adc_cali_raw_to_voltage(cali_handle, raw->iin,    &voltages->iin  );
-            adc_cali_raw_to_voltage(cali_handle, raw->vout,   &voltages->vout );
-            adc_cali_raw_to_voltage(cali_handle, raw->iout,   &voltages->iout );
+            data temp;
+            adc_cali_raw_to_voltage(cali_handle, raw->vin,    &(temp.vin)  );
+            adc_cali_raw_to_voltage(cali_handle, raw->iin,    &(temp.iin)  );
+            adc_cali_raw_to_voltage(cali_handle, raw->vout,   &(temp.vout) );
+            adc_cali_raw_to_voltage(cali_handle, raw->iout,   &(temp.iout) );
+
+
+            voltages->vin    =  (temp.vin * 10000)/882;
+            
+            
+            voltages->iin    =  ((temp.iin-iinoffset)*52)/10;
+            
+            
+            voltages->vout   =  (temp.vout * 10000)/882;
+            
+            
+            voltages->iout   =  ((temp.iout-ioutoffset)*53)/10;
+            
+            
+            
         }
 
     #endif
