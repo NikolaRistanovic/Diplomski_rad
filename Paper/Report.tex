@@ -92,7 +92,7 @@
 
 \begin{center}
     % LARGE команда значи да се текст у наставку треба сложити ВЕЛИКИМ фонтом
-    \huge Digitalno upravljanje boost konvertorm sa ciljem ekstrakcije maksimalno raspoložive snage solarnog panela
+    \huge Digitalno upravljanje boost konvertorom sa ciljem ekstrakcije maksimalno raspoložive snage solarnog panela
     % Или Мастер рад, или извештај са праксе
     % или друга слична обавеза. 
 \end{center}
@@ -225,12 +225,6 @@ Ulazni i izlazni filter kondenzatori imaju napon proboja od 63V.
 \href{https://www.st.com/en/diodes-and-rectifiers/stps2h100.html}{Dioda D1} ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A.
 Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima će biti više reči u sekciji \ref{sec:aqui}
 
-\vspace{1cm}
-
-Jedno od velikih pitanja je sledeće:``Kolika je procenjena vrednost parazitne induktivnosti \textbf{Metal-film} otpornika'',
- budući da na osnovu pronađenih referenci - zbog tehnologije izrade trebalo bi da bude reda veličine nH? 
-Na osnovu grafika struje kalema (napona na R1) i napona kalema L1, dolazi se do procenjene vrednosti od oko 50nH.
-Koji je potencijalni metod merenja struje u ovom slucaju, a kojim ne bi dolazilo do značajnog preslikavanja napona sa kalema L1?
 
 
 \pagebreak
@@ -432,11 +426,61 @@ pri čemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponašanje
 
 \subsubsection{Akvizicija struje}
 
-Integrisano kolo kojim se u ovom projektu mere ulazna i izlazna struja spada u kategoriju Hall effect strujnih senzora,
-koji je izabran budući da ne dodaje otpornost u granu kola u kojoj se nalazi, a konkretan senzor je odabran zbog niskog
- napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima bias od $V_{cc}/2$, sto olakšava rad budući da je minimalni napon izlaza 0V.
+Integrisano kolo kojim se u ovom radu mere ulazna i izlazna struja spada u kategoriju Hall effect strujnih senzora,
+izabranog zbog niske optornosti koju dodaje merenoj grani $R_{PRIMARY} = 1.2m\Omega$, a konkretan senzor je odabran zbog niskog
+ napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima mirnu radnu tačku za nultu struju $I_s = 0A$ od $V_{cc}/2$, 
+ što pojednostavljuje rad zbog odsustva negativnog izlaznog napona.
 
-Izlazni napon je doveden na naponski razdelnik kako bi se doveo na opseg AD konvertora mikrokontrolera.
+Na žalost osetljivost senzora je prilično maksimalna
+
+\begin{equation}
+    R_{sens} = 185\frac{mV}{A}
+\end{equation}
+
+i nje bilo moguće povećati je zbog manjka prostora i ostalih problema koji će biti objašnjeni u nastavku.
+
+Na osnovu specifikacije senzora, pojavljuju se 2 problema, od kojih jedan nije lako odklonjiv.
+Prvi problem se odnosi na šum senzora koji iznosi 
+
+\begin{equation}
+    V_{NOISE(PP)} = 21mV
+\end{equation}
+
+što se uz osetljivost senzora preslikava na šum struje od 
+
+\begin{equation}
+    I_{NOISE(PP)} = \frac{V_{NOISE(PP)}}{R_{sens}} = \frac{21mV}{185\frac{mV}{A}} \approx 113mA
+\end{equation}
+
+uz razumnu pretpostavku da je prosečna vrednost šuma 
+
+\begin{equation}
+    V_{NOISE(avg)} = 0V
+\end{equation}
+
+ovaj problem je odklonjiv nadodabiranjem i filtriranjem signala.
+
+\break
+
+Drugi problem odnosi se na temperaturnu zavisnost izlaznog napona senzora za nultu ulaznu struju
+
+\begin{equation}
+    \Delta V_{OUT(Q)} = -0.26\frac{mV}{^{\circ}C}
+\end{equation}
+
+zajedno sa osetljivosti senzora 
+
+\begin{equation}
+    I_{NOISE(PP)} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{mV}{^{\circ}C}}{185\frac{mV}{A}} \approx -1.4\frac{mA}{^{\circ}C}
+\end{equation}
+
+uzimajući u obzir datum izrade ovog rada temperatura u prostoriji $\Delta T_{ambient}$ je varirala za $\Delta T_{ambient} \approx 10^{\circ}C$.
+
+Budući da previdom ovo nije ustanovljeno tokom dizajna sistema, u ovom trenutku, ovaj problem nije odklonjiv. 
+
+
+
+Izlazni napon je doveden na RC filtar u pokušaju umanjenja prisurnog šuma i potom je doveden do pristupa AD konvertora mikrokontrolera.
 
 Kondenzatori na Filter pinu IC, C3 i C4, zajedno sa unutrašnjom otpornošću unutar signalnog puta IC,
  unose pol u prenosnu karakteristiku senzora, čime prave jednopolni RC filter.
@@ -451,20 +495,16 @@ Granična učestanost nastalog filtera je
     f_{pass} = \frac{1}{2\pi R_{f(int)} C_{filter}} = 9.36kHz = 58.82\frac{krad}{s}
 \end{equation}
 
-Osetljivost (Transrezistansa) senzora je u datasheet-u data kao
+
+Spoljni RC filter takođe unosi dominantni pol koji utiče na prenosnu funkciju senzora
 \begin{equation}
-    R_{sens} = 185\frac{mV}{A} 
+    f_{pass2} = \frac{1}{2\pi R_{8} C_{18}} = \frac{1}{2\pi 1k\Omega 100nF} = 1.59kHz = 10\frac{krad}{s}
 \end{equation}
 
-Naponski razdelnik takođe unosi pojačanje koje umanjuje prividnu osetljivost senzora
-\begin{equation}
-    A_div = \frac{R_x}{R_x + R_y} = \frac{1.8k\Omega}{1k\Omega + 1.8k\Omega} = 0.64
-\end{equation}
-
-čime je konačna prenosna funkcija $H_{Isens}(s)$\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2}
+čime je konačna prenosna funkcija\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2} $H_{Isens}(s)$
 
 \begin{equation}
-    H_{Isens}(s) = \frac{0.118 * 58.82*10^3}{s + 58.82*10^3} = \frac{6.94 *10^3}{s + 58.82*10^3}
+    H_{Isens}(s) = \frac{R_{sens}}{(s R_{f(int)} C_{filter} + 1)(s R_{8} C_{18} + 1)}.
 \end{equation}
 
 \subsubsection{Akvizicija napona}
@@ -488,12 +528,12 @@ Tevenenovom teoremom, dobijamo otpornost koja figuriše u jednačini RC filtera 
 gde je granična učestanost filtera
 
 \begin{equation}
-    f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = 17.5kHz = 110.01\frac{krad}{s}
+    f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = \frac{1}{2\pi 909\Omega 10nF} = 17.5kHz = 110.01\frac{krad}{s}
 \end{equation}
 
 Ovime je konačna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 \begin{equation}
-    H_{Vsens}(s) = \frac{0.09 * 110.01*10^3}{s + 110.01*10^3} = \frac{9.9 * 10^3}{s + 110.01*10^3}
+    H_{Vsens}(s) = \frac{R_5}{R_5 + R_4}\frac{1}{s R_{eq} C_{16} + 1}.
 \end{equation}
 
 
@@ -571,12 +611,63 @@ prenaponska zaštita prekida rad konvertora, pa time ni izlazni napon nije zabel
 
 \subsection{Merenje karakteristike solarne ćelije}
 
+Za potrebe eksperimentalne analize sistema izmerena je solarna ćelija nazivnih karakteristika 
+napona otvorenog kola $V_{oc}$ i struje kratkog spoja $I_{sc}$, pri dnevnom svetlu.
+
+\begin{equation}
+    V_{oc} = 4V
+\end{equation}
+
+\begin{equation}
+    I_{sc} = 200mA
+\end{equation}
+
+Za merenje karateristike solarne ćelije, na protobordu je povezano kolo sa slike \ref{schematic:solarMeas}, gde su na mesta $V_{panel}$ i $I_{panel}$ 
+povezana 2 kanala osciloskopa, a na mesto $V_{gate}$ je povezan generator signala sa sporopromenljivom trougaonom pobudom dovoljnog napona da se MOSFET M1 
+dovede iz zakočenja do omske oblasti (potpunog uključenja). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/PDFs/MeasuringPanel.pdf}
+    \caption{Kolo za merenje karakteristike solarne ćelije}
+    \label{schematic:solarMeas}
+\end{figure}
+
+Za potrebe simuliranja dnevnog svetla u laboratorijskim uslovima, korišćena je H4\footnote{H4 je česta sijalica prednjeg automobliskog svetla} sijalica snage električne od $P_{light} \approx 50W$, 
+napajanje iz laboratorijskog napajanja, sa strujom $I_{light} = 4.5A$ pri naponu napajanja $V_{lab} = 12V$.
+
+Slika praktične postavke solarne ćelije se nalazi u sekciji \ref{sec:exp3}
+
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Resources/SolarChar.pdf}
     \caption{Zavisnost izlazne struje od napona solarne ćelije}
-    \label{img:solarChar}
+    \label{plot:solarChar}
 \end{figure}
+
+
+Na grafiku \ref{plot:solarChar} vide se zavisnost struje $I_{out}$ i snage $P_{out}$ solarne ćelije od napona $V_{out}$ solarne ćelije.
+Maksimalna zabeležena struja solarne ćelije
+
+\begin{equation}
+    I_{sc(real)} = 187mA
+\end{equation}
+
+i maksimalni zabeleženi napon
+
+\begin{equation}
+    V_{oc(real)} = 4.27V
+\end{equation}
+
+zajedno sa oblikom grafika, koji zadovoljava teoretske pretpostavke, sugerišu da su uslovi dovoljno blizu realnih za potrebe eksperimentalne analize.
+
+Maksimalna snaga zabeležena laboratorijskom opremom je
+
+\begin{equation}
+    P_{max} = max(V_{panel}*I_{panel}) = 639mW
+\end{equation}
+
+što se vidi i na grafiku \ref{plot:solarChar}
 
 
 \pagebreak
@@ -696,6 +787,8 @@ Treba probrati ove grafike/eksperimente.
 \pagebreak
 
 \subsection{Eksperiment 3}
+
+\label{sec:exp3}
 
 \begin{figure}[H]
     \centering
