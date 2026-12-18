@@ -92,10 +92,7 @@
 
 \begin{center}
     % LARGE команда значи да се текст у наставку треба сложити ВЕЛИКИМ фонтом
-    \huge Dosadašnji učinak u izradi diplomskog rada\\
-    \textit{ \Large Implementacija digitalno upravljanog MPPT-a na \\
-    topologiji Boost konvertora \\
-    (WORKING TITLE - PRONE TO CHANGE)}
+    \huge Digitalno upravljanje boost konvertorm sa ciljem ekstrakcije maksimalno raspoložive snage solarnog panela
     % Или Мастер рад, или извештај са праксе
     % или друга слична обавеза. 
 \end{center}
@@ -572,6 +569,18 @@ prenaponska zaštita prekida rad konvertora, pa time ni izlazni napon nije zabel
 
 \pagebreak
 
+\subsection{Merenje karakteristike solarne ćelije}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/SolarChar.pdf}
+    \caption{Zavisnost izlazne struje od napona solarne ćelije}
+    \label{img:solarChar}
+\end{figure}
+
+
+\pagebreak
+
 \section{Softver}
 
 U ovom delu izveštaja komentariše se o elementima koji još nisu implementirani,
@@ -600,6 +609,11 @@ PWM na mikrokontroleru je implementiran kroz \textbf{M}otor\textbf{C}ontrol\text
 budući da su jednostavni hardverski tajmeri zauzeti, podešavanje registara za ovu periferiju 
 je veoma kompleksno tako da se o tome neće govoriti u ovom trenutku\footnote{Boilerplate kod se nalazi unutar GitHub repozitorijuma}.
 
+
+\subsection{Prikupljanje i obrada merenja}
+
+ovde treba da se objasni kako se AD konvertori teraju, zašto gasim konvertor, zašto i kako je implementiran IIR filtar 
+
 \subsection{Algoritam}
 
 Ovo je najveća odluka koja još nije doneta, i sledi pitanje:
@@ -622,6 +636,68 @@ Nije ostalo zabeleženo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \ap
 
 Takođe kalem L1 je lako zamenljiv budući da su na njega zalemljeni pin headeri, 
 tako da se induktivnost može smanjiti radi bržeg odziva sistema.
+
+
+\pagebreak
+
+\section{Eksperimentalna analiza sistema}
+Ovde pomenuti da su zabeležene struje krajnje ilustrativnog karaktera, pozvati se na činj-enicu da se koriste otpornici kao potrošači i da je merenje napona pouzdano.
+
+Treba probrati ove grafike/eksperimente.
+
+\subsection{Eksperiment 1}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r5s.pdf}
+    \caption{Postavka 1, ograničeni napon i struja napajanja, 10R na izlazu, korak 5}
+    \label{plot:exp1A}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r2s.pdf}
+    \caption{Postavka 1, ograničeni napon i struja napajanja, 10R na izlazu, korak 2}
+    \label{plot:exp1B}
+\end{figure}
+
+\pagebreak
+
+\subsection{Eksperiment 2}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel5s.pdf}
+    \caption{Postavka 2, napon 4V, 20R redno, 100R na izlazu, korak 5}
+    \label{plot:exp2A}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel.pdf}
+    \caption{Postavka 2, napon 4V, 20R redno, 100R na izlazu, korak 2}
+    \label{plot:exp2B}
+\end{figure}
+
+\pagebreak
+
+\subsection{Eksperiment 3}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel5s.pdf}
+    \caption{Postavka 3, Solarna ćelija, 100R na izlazu, korak 5}
+    \label{plot:exp3A}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel2s.pdf}
+    \caption{Postavka 3, Solarna ćelija, 100R na izlazu, korak 2}
+    \label{plot:exp3B}
+\end{figure}
+
+
 
 
 \pagebreak
