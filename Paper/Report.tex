@@ -449,6 +449,7 @@ Prvi problem se odnosi na šum senzora koji iznosi
 što se uz osetljivost senzora preslikava na šum struje od 
 
 \begin{equation}
+    \label{eq:Inoise}
     I_{NOISE(PP)} = \frac{V_{NOISE(PP)}}{R_{sens}} = \frac{21mV}{185\frac{mV}{A}} \approx 113mA
 \end{equation}
 
@@ -471,7 +472,7 @@ Drugi problem odnosi se na temperaturnu zavisnost izlaznog napona senzora za nul
 zajedno sa osetljivosti senzora 
 
 \begin{equation}
-    I_{NOISE(PP)} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{mV}{^{\circ}C}}{185\frac{mV}{A}} \approx -1.4\frac{mA}{^{\circ}C}
+    I_{DRIFT} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{mV}{^{\circ}C}}{185\frac{mV}{A}} \approx -1.4\frac{mA}{^{\circ}C}
 \end{equation}
 
 uzimajući u obzir datum izrade ovog rada temperatura u prostoriji $\Delta T_{ambient}$ je varirala za $\Delta T_{ambient} \approx 10^{\circ}C$.
@@ -633,7 +634,7 @@ dovede iz zakočenja do omske oblasti (potpunog uključenja).
     \label{schematic:solarMeas}
 \end{figure}
 
-Za potrebe simuliranja dnevnog svetla u laboratorijskim uslovima, korišćena je H4\footnote{H4 je česta sijalica prednjeg automobliskog svetla} sijalica snage električne od $P_{light} \approx 50W$, 
+Za potrebe simuliranja dnevnog svetla u laboratorijskim uslovima, korišćena je H4\footnote{H4 je česta sijalica prednjeg automobliskog svetla} sijalica električne snage od $P_{light} \approx 50W$, 
 napajanje iz laboratorijskog napajanja, sa strujom $I_{light} = 4.5A$ pri naponu napajanja $V_{lab} = 12V$.
 
 Slika praktične postavke solarne ćelije se nalazi u sekciji \ref{sec:exp3}
@@ -674,36 +675,133 @@ Maksimalna snaga zabeležena laboratorijskom opremom je
 
 \section{Softver}
 
-U ovom delu izveštaja komentariše se o elementima koji još nisu implementirani,
-budući da bih radije sačekao sugestije.
-
 \subsection{MCU}
 
-Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) koji je odabran za izradu ovog projekta je odabran isključivo zbog visokog radnog takta,
-budući da je osnovna ideja bila da konvertor ima učestanost prekidanja od $f_s = 100kHz$, i pritom da širina ispunjenosti 
-ima rezoluciju od minimalno 8 bita odakle je minimalni takt
+Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) je odabran za izradu ovog rada zbog visokog radnog takta,
+budući da je osnovni zahtev da konvertor ima učestanost prekidanja $f_s = 100kHz$, i rezoluciju širinske modulacije bolju od 1\%, 
+to jest mininmum 100 koraka tokom jednog perioda.
+
+Zaokruženo na 8 bita minimalni takt mikrokontrolera je
 \begin{equation}
-    f_clk > 100kHz * 2^8 = 25.6MHz
+    f_{clk} > 100kHz * 2^8 = 25.6MHz
 \end{equation}
 
 što osnovne Arduino pločice zasnovane na Atmega328p, ne zadovoljavaju.
 
 \vspace{0.5cm}
 
+Programiranje ovog mikrokontrolera se odvija kroz FreeRTOS i preporučeno je od strane proizvođača budući da poseduje 2 jezgra.
+O ovome se neće govoriti u radu, ali je bitno pomenuti budući da se koriste brave(``spinlocks'') 
+kako bi se spečilo prekidanje koda tokom vremenski osetljivih operacija.
+
+\vspace{0.5cm}
+
 Mikrokontroler poseduje 2 SAR AD konvertora, sa nazivnom rezolucijom od 12 bita, koji su zajedno multipleksirani na 20 fizičkih pinova.
 Na osnovu prepouka iz datasheeta svi naponi se mere sa prvog AD konvertora, 
-zbog eventualne interferencije sa RF modulima unutar samog integrisanog kola.
+zbog eventualne interferencije sa RF modulima unutar samog integrisanog kola, što je u ovom radu i urađeno.
+
+
+Na osnovu tehničke dokumentacije ovog mikrokontrolera, AD konvertoru je neophodno 25 taktnih ciklusa kako bi se obavila jedna konverzija,
+i da pritom učestanost takta veća od $f_{clkADC} > 5MHz$ smanjuje rezoluciju konverzije.
+
+Kako se usled naglog prekidanja MOSFET-a pojavljuju implusne smetnje, predloženo rešenje je da konvertor bude ugašen tokom trajanja AD konverzije na sva 4
+kanala koja treba uzorkovati.
+
+\vspace{0.5cm}
+
+Imajući u vidu prethodne činjenice minimalno teoretsko vreme potrebno za uzastopnu konverziju 4 odbirka $t_{sample}$, gde je broj kanala $N_{ch} = 4$ 
+i broj neophodnih ciklusa po odbirku $N_{cycle} = 25$, dobija se kao  
+
+\begin{equation}
+    t_{sample} = \frac{N_{ch}N_{cycle}}{f_{clkADC}} = \frac{4 * 25}{5MHz} = 20\mu s
+\end{equation}
+
+ova procena ne uračunava vreme potrebno za pokretanje AD konverzije i prikupljanje podataka iz konvertora.
+Očekivano vreme koje konvertor provodi ugašen će biti veće.
+
+
 
 \vspace{0.5cm}
 
 PWM na mikrokontroleru je implementiran kroz \textbf{M}otor\textbf{C}ontrol\textbf{PWM} periferiju, 
 budući da su jednostavni hardverski tajmeri zauzeti, podešavanje registara za ovu periferiju 
-je veoma kompleksno tako da se o tome neće govoriti u ovom trenutku\footnote{Boilerplate kod se nalazi unutar GitHub repozitorijuma}.
+je veoma kompleksno tako da se o tome neće govoriti u ovom radu\footnote{Kod se nalazi unutar GitHub repozitorijuma za ovaj rad}.
+
+Bitan deo harvera MCPWM je mogućnost ``maskiranja'' njegovog izlaza bez potrebe za zaustavljanjem brojača,
+ što kroz bibliotetitče funkcije olakšava isključivanje konvertora.
+
+\pagebreak
 
 
 \subsection{Prikupljanje i obrada merenja}
 
-ovde treba da se objasni kako se AD konvertori teraju, zašto gasim konvertor, zašto i kako je implementiran IIR filtar 
+Prikupljanje vredosti napona odvija se kroz softverski tajmer konfigurisan da prikuplja i obrađuje odbirke sa učestanošću $f_{sample}$ od 
+
+\begin{equation}
+    f_{sample} = 100Hz
+\end{equation}
+
+Procedura počinje tao što se jezgro procesora ``zaključava'' (sprečava se prekidanje izvršavanja koda), izlaz MCPWM se isključuje, 
+prikupljaju se odbirci sa AD konvertora, izlaz MCPWM se nazad prepušta njegovom brojaču i nakon ovoga jezgro procesora se ``odključava''
+(ostalim procesima koji žele da izvršavaju kod je ponovo odobren pristup).
+
+\vspace{0.5cm}
+
+Nakon ovoga dobijaju se neobrađeni podaci o naponima sa AD konvertora.
+
+
+Ovaj proces ima fiksno trajanje od
+\begin{equation}
+    t_{sample} \approx 35\mu s
+\end{equation}
+što je zagarantovano sprečavanjem prekida izvršavanja koda.
+
+Kako se ovo izvršava periodično, u graničnom slučaju kada je MOSFET uključen sve vreme, 
+dolazimo do maksimalne greške koeficienta ispunjenosti MOSFET-a, koji se dobija kao
+
+\begin{equation}
+    \Delta D_{error} = t_{sample}f_{sample}*100\% = 0.35\%
+\end{equation}
+
+koja opada linearno sa smanjenjem zadatog keoficijenta širinske modulacije, i time ne predstalja primetnu promenu pri radu konvertora.
+Neobrađeni koeficienti se prosleđuju bibiotetičkoj funkciji koja neoznačene brojeve od 12 bita konvertuje u ekvivalente napone u milivoltima,
+ uz kompenzaciju nelinearnosti AD konvertora.
+
+\vspace{0.5cm}
+
+Imajući u obzir jednačinu \ref{eq:Inoise}, ekperimentom se pokazalo da je neophodna dodatna obrada signala kako bi se 
+zadovoljili kriterijumi za konvergenciju algoritma koji će biti opisan u radu.
+
+Prikupljeni naponi u milivoltima $x[n]$ prolaze kroz digitalni IIR filta prvog reda oblika
+
+\begin{equation}
+    y[n] = (1-\alpha)y[n-1] + \alpha x[n]
+\end{equation}
+
+gde je koeficient $\alpha = 0.01$, odakle je transfer funkcija u z domenu
+
+\begin{equation}
+    H(z) = \frac{z\alpha}{z-(1-\alpha)}
+\end{equation}
+
+i bilinearnom transformacijom uz $T_s = \frac{1}{f_sample} = 0.01s$ uz aproksimaciju dobijamo
+
+\begin{equation}
+    H_{digital} = \frac{1}{2} \frac{\frac{s}{2*10^2}+1}{s+1}
+\end{equation}
+
+sa polom u $s_p = -1$ odakle je granična učestanost filtera
+
+\begin{equation}
+    f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} = 0.15Hz
+\end{equation}
+
+čime ovaj pol značajno nadjačava polove dobijene analognim filtriranjem i kompletna transfer funkcija 
+svih prikupljenih signala se može njime aproksimirati. 
+
+
+
+
 
 \subsection{Algoritam}
 
