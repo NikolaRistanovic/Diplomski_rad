@@ -173,6 +173,31 @@
 
 \section{Uvod}
 
+Sa idejom povećanja efikasnosti sistema koji se danas koriste, pojvljuje se potreba za optimizacijom ekstrakcije korisne snage 
+iz izvora razlizličitog tipa, nezavisno od toga kako izvor stvara električnu energiju. Svaki izvor u kontinuitetu može 
+proizvesti konačnu veliku snagu, isporučena snaga varira u zavisnosti od oklonosti u kojima se izvor nalazi, kao i od sampog potrošačakoji crpi snagu sa izvora.
+Svaki izvor ima karakterističnu funkciju koja opisuje zavisnost izlaznog napona od izlazne struje, i na osnovu nje se moze uočiti takča u kojoj izvor prekidanje
+najveću moguću snagu potrošaču.
+
+\vspace{0.5cm}
+
+Problem koji ovaj rad razmatra polazi iz činjenice da nije moguće da potrošač svojom karakteristikom uvek pogađa tačku maksimalne snage.
+Ovaj problem je naročito izražen ako izvor poseduje ograničen opseg napona i struja koje može da dostigne.
+
+Ovde se pojavljuje potreba za mrežom ili kolom za prilagođenje koja bi opterećivala izvor tako da on uvek predaje maksimalnu snagu.
+Ovaj uređaj se, prevedeno sa engleskog jezika, naziva ``tragač tačke maksimalne snage'' (\textbf{M}aximum \textbf{P}ower \textbf{P}oint \textbf{T}racker) u nastavku MPPT.
+
+\vspace{0.5cm}
+
+U ovom radu MPPT je implementiran na topologiji boost konvertora sa jednim prekidačem, kojim se upravlja pomoću mikrokontrolera.
+
+Algoritam za pronalaženje snage koji je implementiran pod nazivom ``Hill Climber'', ima promeljiv inkrementalni korak kojim traži maksimalnu snagu,
+ kao što je to urađeno u referentnom radu\cite{lazarevic}.
+
+Ekperimentalnom analizom ispitane su preciznost i brzina pronalaženja tačke maksimalne snage.
+
+
+
 \pagebreak
 
 \section{Hardver}
@@ -396,7 +421,7 @@ Ovo ponašanje se moze videti na grafiku \ref{plot:Vout_D}
 \label{sec:aqui}
 
 Za potrebe očitavanja struja i napona na ulazu i izlazu konvertora implementirana su integrisana kola 
-\href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{ACS712} sa slike \ref{schematic:Boost},
+ACS712\cite{ACS712} sa slike \ref{schematic:Boost},
  kao i naponski razdelnici sa slike \ref{schematic:Divider}
 
 \vspace{1cm}
@@ -1021,7 +1046,7 @@ Na ovaj način je napravljen grafik \ref{plot:Converter_Cycle_V&I}.
 \pagebreak
 
 % \begin{figure}[h]
-    \section{Appendix C - Schematic overview}
+    \section{Appendix C - Pregled električne šeme}
     \label{app:C}
         \begin{center}
             \includegraphics[width=\linewidth]{Resources/PDFs/BoostMain.pdf}
