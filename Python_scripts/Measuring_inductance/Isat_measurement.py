@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import DCD_DAQ
-import Siggen_driver
 import time
 import matplotlib
 
@@ -12,13 +11,11 @@ matplotlib.use("qt5agg")
 
 print("Starting script........")
 osc = DCD_DAQ.osciloscope()
-siggen = Siggen_driver.siggen()
 print("Initiated equpment")
 
 
 
 
-print(f"Starting new : frequency 1kHz")
 
 
 

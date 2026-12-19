@@ -135,30 +135,19 @@
 
 
 \begin{abstract}
-    Izrada ovog diplomskog rada nažalost i dalje traje, većim delom zbog izražene neodlučnosti u domenu odabira komponenata i gabarita koje bi trebalo postići,
-     a da i dalje postignu dovoljno dobre rezultate za potrebu testiranja i kvaliteta diplomskog rada.
+   Za potrebe diplomskog rada na Elektrotehnočkom Fakultetu u Beogradu,
+    izrađen je ``pratilac tačke maksimalne snage'' (\emph{eng. Maximum power point tracker}) u nastavku MPPT.
+    Konvertor za koji se autor opredelio prilikom razrade rada je ``čoper podizač napon'' (\emph{eng. Boost converter}) sa jednim prekidačem u nastavku ``boost konvertor''.
+    Algoritam upravljanja, koji je u ovom radu implementiran, koji traži optimalnu radnu tačku u literaturi na engleskom naziva se ``Hill climber''.
+    Eksperimentalom analizom ustanovljeno je da MPPT stabilo funkcioniše na širokom opsegu ulaznih napona i struja, uz probleme nastale mernom nesigurnošću merenja struje. 
     
     \vspace{1cm}
     
-    With that in mind - trenutno stanje je sledeće:
-    \begin{itemize}
-        \item Sve komponente prikazane na šemi (sekcija \ref{app:C}) su zalemljene na pertinaksu (sekcija \ref{app:B})
-        \item Prilikom rada DC-DC konvertora dobijaju se očekivani oblici napona i struja slika \ref{plot:Converter_Cycle_V&I}
-        \item HAL za mikrokontroler je uređen i testiran
-        \item Kod za mikrokontroler još nije otkucan, o tome ce biti reči posle
-        \item Pristupi koji dolaze do mikrokontrolera se ponašaju kao sto je zamišljeno
-    \end{itemize}
-    
-    \vspace{1cm}
-    
-    Na kraju ovog fajla ostavljam pitanja/hipoteze na koje nisam našao odgovor i jako bi mi značio input\\
-    Takođe sam više nego otvoren za sve savete i kritike, \textit{\textbf{čak iako one ne bi bile realne za implementaciju u ovom trenutku, bilo zbog vremena, novca,
-    ili tehničke složenosti - budući da je ovo prilika za razmišljanje i učenje}}, sto je i najveći razlog zbog kog ovaj rad još nije finaliziran.  
     
     
-    \vspace{1cm}
-    
-    Ceo dosadašnji razvoj ovog rada je u \href{https://github.com/NikolaRistanovic/Diplomski_rad}{Github repozitorijumu},
+    Ceo dosadašnji razvoj ovog rada nalazi se na GitHub-u, unutar repozitorijuma 
+
+    \href{https://github.com/NikolaRistanovic/Diplomski_rad}{https://github.com/NikolaRistanovic/Diplomski\_rad},
      gde postoje konkretna merenja unutar \textit{\textbf{.npy}} fajlova
 
     
@@ -181,6 +170,10 @@
 
 \newpage 
 
+
+\section{Uvod}
+
+\pagebreak
 
 \section{Hardver}
 \label{sec:Hardver}
@@ -222,7 +215,7 @@ Ulazni i izlazni filter kondenzatori imaju napon proboja od 63V.
 
 
 \noindent
-\href{https://www.st.com/en/diodes-and-rectifiers/stps2h100.html}{Dioda D1} ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A.
+Dioda D1 ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A.
 Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima će biti više reči u sekciji \ref{sec:aqui}
 
 
@@ -297,8 +290,7 @@ Na narednoj slici nalazi se električna šema N-Channel MOSFET drajvera sa propr
     \label{schematic:Driver}
 \end{figure}
 
-Za početak \href{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{IR2121}
-ima mogućnost strujne zaštite povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zaštite $V_{th} = 230mV$,
+Drajver MOSFET-a IR2121 ima mogućnost strujne zaštite\cite{IR2121} povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zaštite $V_{th} = 230mV$,
 sa gledišta drejna prividni $R_{ds}$ MOSFET-a bi se značajno povećao, budući da je ova zaštita zamišljena za MOSFET tranzistore sa Kelvin Source pinom.\\
 Imajući ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zaštita onesposobljena.
 
@@ -316,15 +308,10 @@ O ovom problemu ce se diskutovati kasnije u izvestaju.
 Budući da je korišćen logic-level tranzistor, proces isključivanja MOSFET-a je mnogo sporiji od uključivanja.
 
 
-\begin{center}
-    Pitanje: Svestan sam da bi izrada štampane ploče sa ground layer-om
-     i koriscenje SMD komponenti ublažiti smetnje.\\
-    Koliko je opravdano krenuti u izradu 
-    budući da je dizajn u vidu hardvera gotov?
-\end{center}
-
 MCU\_PWM je povezan na mikrokontroler, a zbog prisustva jumper-a,
- uklanjanjem istog predstavlja pogodno mesto za generator signala prilikom ispitivanja uz zadržavanje zaštite od prenapona.\\
+ uklanjanjem istog predstavlja pogodno mesto za generator signala prilikom ispitivanja uz zadržavanje zaštite od prenapona.
+
+
 PROTECTION je povezan na kolo za zaštitu od prenapona izlaza i kratko je spojen sa nultim potencijalom ukoliko do prenapona dođe.
 
 
@@ -360,7 +347,7 @@ Poučen ovom greškom implementirana je prenaponska zaštita.
     \end{center}
 \end{figure}
 
-Prenaponska zaštita zasniva se na NE555, izabran zbog činjenice da ima 2 komparatora sa fiksnim naponima poređenja
+Prenaponska zaštita zasniva se na NE555\cite{NE555}, izabran zbog činjenice da ima 2 komparatora sa fiksnim naponima poređenja
 čiji su izlazi povezani na interni SR latch.
 Sa šeme se vidi da je izlazni napon preko naponskog razdelnika doveden na ``treshold'' integrisanog kola, 
 prelaskom preko praga napona, latch prelazi u stanje:
@@ -415,7 +402,7 @@ Za potrebe očitavanja struja i napona na ulazu i izlazu konvertora implementira
 \vspace{1cm}
 
 U obzir treba uzeti da AD konvertor mikrokontrolera korišćenog u radu podržava maksimalni napon od 3.3V, 
-pri čemu se za napone iznad 3V pojavljuju nelinearnosti\footnote{Ovo ponašanje je kratko opisano na sajtu proizvođača, uz ozbiljnije kritike na nezavisnim forumima}  
+pri čemu se za napone iznad 3V pojavljuju nelinearnosti\cite{ESP32S3-tech}
 
 \begin{figure}[H]
     \centering
@@ -439,7 +426,7 @@ Na žalost osetljivost senzora je prilično maksimalna
 
 i nje bilo moguće povećati je zbog manjka prostora i ostalih problema koji će biti objašnjeni u nastavku.
 
-Na osnovu specifikacije senzora, pojavljuju se 2 problema, od kojih jedan nije lako odklonjiv.
+Na osnovu specifikacije\cite{ACS712} senzora, pojavljuju se 2 problema, od kojih jedan nije lako odklonjiv.
 Prvi problem se odnosi na šum senzora koji iznosi 
 
 \begin{equation}
@@ -677,7 +664,7 @@ Maksimalna snaga zabeležena laboratorijskom opremom je
 
 \subsection{MCU}
 
-Mikrokontroler(\href{https://docs.waveshare.com/ESP32-S3-Zero}{Espressif ESP32 S3-Zero}) je odabran za izradu ovog rada zbog visokog radnog takta,
+Mikrokontroler ESP32S3\cite{ESP32S3-tech} je odabran za izradu ovog rada zbog visokog radnog takta,
 budući da je osnovni zahtev da konvertor ima učestanost prekidanja $f_s = 100kHz$, i rezoluciju širinske modulacije bolju od 1\%, 
 to jest mininmum 100 koraka tokom jednog perioda.
 
@@ -793,7 +780,7 @@ i bilinearnom transformacijom uz $T_s = \frac{1}{f_sample} = 0.01s$ uz aproksima
 sa polom u $s_p = -1$ odakle je granična učestanost filtera
 
 \begin{equation}
-    f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} = 0.15Hz
+    f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} \approx 0.15Hz
 \end{equation}
 
 čime ovaj pol značajno nadjačava polove dobijene analognim filtriranjem i kompletna transfer funkcija 
@@ -914,18 +901,77 @@ Treba probrati ove grafike/eksperimente.
 
 \pagebreak
 
+\section{Zaključak}
+
+\pagebreak
+
+
+\begin{thebibliography}{999}
+
+\bibitem{lazarevic}
+  Vladan Lazarević, Milan Bjelica, Predrag Pejović,
+  \emph{MAXIMUM POWER POINT TRACKING
+CONTROL SYSTEM OF
+PHOTOVOLTAIC MODULE USING FREE
+SOFTWARE AND STANDARD
+LABORATORY EQUIPMENT}.
+  University of Belgrade, School of Electrical Engineering, Belgrade, Serbia,
+  2015.
+
+\bibitem{oscDriver}
+    Nikola Ristanović, Luka Simić,
+    \emph{OWON-XDS2102A-library},
+    PFE, Serbia,
+    2024,
+    Na GitHub-u \href{https://github.com/NikolaRistanovic/OWON-XDS2102A-library}{https://github.com/NikolaRistanovic/OWON-XDS2102A-library}
+    
+    
+\bibitem{sigDriver}
+    Nikola Ristanović,
+    \emph{OWON-AG051F-library},
+    Belgrade, Serbia,
+    2026,
+    Na GitHub-u \href{https://github.com/NikolaRistanovic/OWON-AG051F-library}{https://github.com/NikolaRistanovic/OWON-AG051F-library}
+
+\bibitem{ESP32S3-tech}
+    Espressif,
+    \emph{ESP32-S3 Technical Reference Manual},
+    Verzija 1.8,
+    Dostupno na \href{https://documentation.espressif.com/esp32-s3_technical_reference_manual_en.pdf}{https://documentation.espressif.com/esp32-s3\_technical\_reference\_manual\_en.pdf}.
+    
+    
+\bibitem{ACS712}
+    Allegro microsystems,
+    \emph{ACS712, Fully Integrated, Hall-Effect-Based Linear Current Sensor IC
+with 2.4 kVRMS Isolation and a Low-Resistance Current Conductor},
+    Dostupno na \href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}.
+    
+\bibitem{IR2121}
+        International Rectifier,
+        \emph{IR2121, CURRENT LIMITING LOW SIDE DRIVER},
+        Dostupno na \href{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}{https://www.infineon.com/assets/row/public/documents/24/49/infineon-ir2121-datasheet-en.pdf}.
+
+
+\bibitem{NE555}
+        Texas Instruments,
+        \emph{NE555, Precision Timers},
+        Dostupno na \href{https://www.ti.com/lit/ds/symlink/ne555.pdf}{https://www.ti.com/lit/ds/symlink/ne555.pdf}.
+
+\end{thebibliography}
+
+\pagebreak
+
 \section{Appendix A - Metode merenja}
 \label{app:A}
 
-Metode merenja se zansivaju na 2 biblioteke koje je autor kreirao zajedno sa kolegama,
- koje će blagovremeno imati svoj GitHub repo -- DCD-DAQ i Siggen\_driver.
+Metode merenja se zansivaju na 2 biblioteke\cite{oscDriver}\cite{sigDriver} koje je autor kreirao zajedno sa kolegama.
 
 Biblioteke su referencirane u više python fajlova unutar repozitorijuma, pomogle su prilikom unattended merenja i 
 prikupljanja frekvencijskih karakteristika i vremenskih oblika signala.
 
 \begin{center}
     \bf
-    Svi matplotlib plotovi su generisani na osnovu prikupljanja rezultata sa osciloskopa.
+    Svi grafici su generisani na osnovu prikupljanja rezultata sa osciloskopa\cite{oscDriver}.
 \end{center}
 
 \subsection{Multi-wave dijagrami}
