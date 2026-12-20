@@ -15,6 +15,9 @@
 \usepackage{wrapfig}                    %% Слика поред текста
 \usepackage{booktabs}					%% Лепше, прегледније хоризонталне линије у табелама
 \usepackage{float}						%% Омогућава опцију [H] за фиксирање позиције слике/табеле
+\usepackage{tikz}
+\usetikzlibrary {shapes.geometric}
+\usetikzlibrary{positioning}
 \usepackage{pgfplots}					%% Цртање графика директно из \LaTeX-а на основу нумеричких података
 \pgfplotsset{compat=1.18}				%% Верзија компатибилности pgfplots пакета
 
@@ -206,7 +209,7 @@ Ekperimentalnom analizom ispitane su preciznost i brzina pronalaženja tačke ma
 \subsection{Implementacija Boost konvertora}
 
 Odabir vrednosti komponenti za konvertor se zasnivao na umanjenju ripple-a i dobrim delom je zasnovan na 
-kupljenim boost konvertorima baziranim na LM2596. 
+kupljenim boost konvertorima baziranim na XL6019. 
 
 Idejni gabariti su bili:
 \begin{itemize}
@@ -214,7 +217,6 @@ Idejni gabariti su bili:
     \item Vout: 50V
     \item Iin: 2A
     \item fs: 100kHz
-    \item Vout\textsubscript{ac}: Minimalno - Realnu referencu nemam
 \end{itemize}
 
 \begin{figure}[h]
@@ -226,22 +228,18 @@ Idejni gabariti su bili:
 
 Vrednost otpornosti kalema L1 sa seme je procena, vrednost izmerena laboratorijskim napajanjem je 
 \begin{equation}
-    R_L = \frac{V_{meas} - V_{short}}{I_{meas}} = \frac{34mV - 15mV}{1A} \approx 19m\Omega 
+    R_L = \frac{V_{meas} - V_{short}}{I_{meas}} = \frac{34\unit{mV} - 15\unit{mV}}{1\unit{A}} \approx 19\unit{m\Omega} 
 \end{equation}
-gde je $V_{short}$ napon napajanja u kratkom spoju sa strujom postavljenom na $I_{meas} = 1A$, i $V_{meas}$ 
+gde je $V_{short}$ napon napajanja u kratkom spoju sa strujom postavljenom na $I_{meas} = 1\unit{A}$, i $V_{meas}$ 
 napon izmeren kada je u kolo dodat kalem, sa istom strujom napajanja.
 
-Kalem nazivno ima maksimalnu struju od 3A,
-stvarna struja zasićenja jezgra moze da se izmeri ako bi doprinela radu.
+Kalem nazivno ima maksimalnu struju od 3A, i time nameće ograničenje ulazne struje.
 
 
-\noindent
 Ulazni i izlazni filter kondenzatori imaju napon proboja od 63V.
+Dioda D1 ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A, i time nameće nakimalnu izlaznu struju.
+Maksimalni izlazni napon je ograničen naponom proboja MOSFETA-a koji iznosi $V_{(BR)DS} = 55\unit{V}$.
 
-
-\noindent
-Dioda D1 ima maksimalni inverzni napon od 100V, i maksimalnu struju od 2A.
-Strujni senzori imaju maksimalnu dozvoljenu struju od 5A, o strujnim senzorima će biti više reči u sekciji \ref{sec:aqui}
 
 
 
@@ -255,14 +253,14 @@ Potencijalno rešenje je bilo upotreba N-Channel MOSFET-a sa niskim naponom prov
 gde je 
 \begin{equation}
     \label{eq:vto}
-    V_{to} \approx 1.5V
+    V_{to} \approx 1.5\unit{V}
 \end{equation}
 
 Nažalost, čitajuci datasheet i merenjem kapacitivnosti Cgs MOSFET-a pod opterećenjem, čime se u merenje uključila i 
-Miller-ova kapacitivnost, dolazimo do kapacitivnosti 
+Miller-ova kapacitivnost, dolazi se do kapacitivnosti 
 \begin{equation}
     \label{eq:cgs}
-    C_{gs} \approx 14nF
+    C_{gs} \approx 14\unit{nF}
 \end{equation}
 , što ima smisla zbog pakovanja, maksimalne snage i struje MOSFET-a.
 
@@ -278,25 +276,25 @@ to jest
 
 \begin{equation}
     \label{eq:ttran}
-    t_{tran} < 200ns
+    t_{tran} < 200\unit{ns}
 \end{equation}
 
 odakle se maksimalna redna otpornost gejta dobija iz
 \begin{equation}
-    t_{trans} = 3R_{ser}C_{gs}
+    t_{trans} = 3R_{ser(MAX)}C_{gs}
 \end{equation}
 
 gde se koriste 3RC konstante zbog napajanja drajvera od 12V i jednačine \ref{eq:vto}.
 
 \begin{equation}
     \label{eq:rser}
-    R_{ser} = \frac{t_{trans}}{3C_{gs}}
+    R_{ser(MAX)} = \frac{t_{trans}}{3C_{gs}}
 \end{equation}
 
 Odavde, nakon što se uvrste jednačine \ref{eq:ttran} i \ref{eq:cgs}, dobijamo
 
 \begin{equation}
-    R_{ser} = 4.7\Omega
+    R_{ser(MAX)} = 4.7\unit{\Omega}
 \end{equation}
 
 što predstavlja otpornost mnogo manju nego što je moguce bezbedno postići sa GPIO-a mikrokontrolera.\\
@@ -315,7 +313,7 @@ Na narednoj slici nalazi se električna šema N-Channel MOSFET drajvera sa propr
     \label{schematic:Driver}
 \end{figure}
 
-Drajver MOSFET-a IR2121 ima mogućnost strujne zaštite\cite{IR2121} povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zaštite $V_{th} = 230mV$,
+Drajver MOSFET-a IR2121 ima mogućnost strujne zaštite\cite{IR2121} povezivanjem otpornika izmedju $V_s$ i $CS$ pinova IC gde je napon praga zaštite $V_{th} = 230\unit{mV}$,
 sa gledišta drejna prividni $R_{ds}$ MOSFET-a bi se značajno povećao, budući da je ova zaštita zamišljena za MOSFET tranzistore sa Kelvin Source pinom.\\
 Imajući ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zaštita onesposobljena.
 
@@ -354,7 +352,7 @@ Pretpostavka je da u trenutku provođenja M1, sa izlaznim naponom koji je u tom 
 trajnog proboja diode, što je posle i ustanovljeno merenjem.\\
 Nakon proboja nije zapažen dim ili tragovi termičkog oštećenja.
 
-Neposredno nakon proboja, ulazna struja konvertora pada na $I_{in} \approx 0A$,
+Neposredno nakon proboja, ulazna struja konvertora pada na $I_{in} \approx 0\unit{A}$,
  što sugerise da usled proboja diode MOSFET M1 ipak nije probio, sto nije failure-mode koji se dešava kod MOSFET-a u ovakvim okolnostima.
 Daljim merenjem uspostavilo se da je MOSFET driver takođe stradao tokom otkaza, radna pretpostavka je da je prilikom
 ukljucivanja MOSFET-a, neposredno nakon proboja diode došlo do pražnjenja ogromne struje, koja je kroz kapacitivnost $Cgd$ došla do
@@ -383,6 +381,7 @@ prelaskom preko praga napona, latch prelazi u stanje:
 \end{itemize}
 Ovime je kolo osigurano od daljeg porasta izlaznog napona.
 
+
 Iz ovog stanja se moze izaći pritiskanjem tastera na ploči ili 
 povlačenjem ``PROTECTION\_RESET'' pina na nizak naponski nivo.\\
 Ova radnja treba biti kratkotrajna, budući da komparator povezan na ``triger'' ima veći prioritet od komparatora ``tresholda'',
@@ -395,16 +394,16 @@ Napon praga je dat kao
     V_{tresh} = \frac{2}{3}V_{cc}
 \end{equation}
 
-za konkretan slučaj $V_{cc} = 5V$
+za konkretan slučaj $V_{cc} = 5\unit{V}$
 
 \begin{equation}
-    V_{tresh} = \frac{2}{3}5V = 3.33V
+    V_{tresh} = \frac{2}{3}5\unit{V} = 3.33\unit{V}
 \end{equation}
 
-zajedno sa naponskim razdelnikom dolazimo do maksimalnog napona $V_{outMax}$
+zajedno sa naponskim razdelnikom dolazi se do maksimalnog napona $V_{outMax}$
 
 \begin{equation}
-    V_{outMax} = \frac{R_{14}+R_{15}}{R_{15}}V_{tresh} = \frac{100k\Omega+10k\Omega}{10k\Omega}3.33V \approx 36.6V
+    V_{outMax} = \frac{R_{14}+R_{15}}{R_{15}}V_{tresh} = \frac{100\unit{k\Omega}+10\unit{k\Omega}}{10\unit{k\Omega}}3.33\unit{V} \approx 36.6\unit{V}
     \label{eq:VoutMax}
 \end{equation}
 
@@ -439,14 +438,14 @@ pri čemu se za napone iznad 3V pojavljuju nelinearnosti\cite{ESP32S3-tech}
 \subsubsection{Akvizicija struje}
 
 Integrisano kolo kojim se u ovom radu mere ulazna i izlazna struja spada u kategoriju Hall effect strujnih senzora,
-izabranog zbog niske optornosti koju dodaje merenoj grani $R_{PRIMARY} = 1.2m\Omega$, a konkretan senzor je odabran zbog niskog
- napona napajanja $V_{cc} = 5V$ i analognog izlaza koji ima mirnu radnu tačku za nultu struju $I_s = 0A$ od $V_{cc}/2$, 
+izabranog zbog niske optornosti koju dodaje merenoj grani $R_{PRIMARY} = 1.2\unit{m\Omega}$, a konkretan senzor je odabran zbog niskog
+ napona napajanja $V_{cc} = 5\unit{V}$ i analognog izlaza koji ima mirnu radnu tačku za nultu struju $I_s = 0\unit{A}$ od $V_{cc}/2$, 
  što pojednostavljuje rad zbog odsustva negativnog izlaznog napona.
 
 Na žalost osetljivost senzora je prilično maksimalna
 
 \begin{equation}
-    R_{sens} = 185\frac{mV}{A}
+    R_{sens} = 185\frac{\unit{mV}}{\unit{A}}
 \end{equation}
 
 i nje bilo moguće povećati je zbog manjka prostora i ostalih problema koji će biti objašnjeni u nastavku.
@@ -455,20 +454,20 @@ Na osnovu specifikacije\cite{ACS712} senzora, pojavljuju se 2 problema, od kojih
 Prvi problem se odnosi na šum senzora koji iznosi 
 
 \begin{equation}
-    V_{NOISE(PP)} = 21mV
+    V_{NOISE(PP)} = 21\unit{mV}
 \end{equation}
 
 što se uz osetljivost senzora preslikava na šum struje od 
 
 \begin{equation}
     \label{eq:Inoise}
-    I_{NOISE(PP)} = \frac{V_{NOISE(PP)}}{R_{sens}} = \frac{21mV}{185\frac{mV}{A}} \approx 113mA
+    I_{NOISE(PP)} = \frac{V_{NOISE(PP)}}{R_{sens}} = \frac{21\unit{mV}}{185\frac{\unit{mV}}{\unit{A}}} \approx 113\unit{mA}
 \end{equation}
 
 uz razumnu pretpostavku da je prosečna vrednost šuma 
 
 \begin{equation}
-    V_{NOISE(avg)} = 0V
+    V_{NOISE(avg)} = 0\unit{V}
 \end{equation}
 
 ovaj problem je odklonjiv nadodabiranjem i filtriranjem signala.
@@ -478,20 +477,21 @@ ovaj problem je odklonjiv nadodabiranjem i filtriranjem signala.
 Drugi problem odnosi se na temperaturnu zavisnost izlaznog napona senzora za nultu ulaznu struju
 
 \begin{equation}
-    \Delta V_{OUT(Q)} = -0.26\frac{mV}{^{\circ}C}
+    \Delta V_{OUT(Q)} = -0.26\frac{\unit{mV}}{\unit{^{\circ}C}}
 \end{equation}
 
 zajedno sa osetljivosti senzora 
 
 \begin{equation}
-    I_{DRIFT} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{mV}{^{\circ}C}}{185\frac{mV}{A}} \approx -1.4\frac{mA}{^{\circ}C}
+    \label{eq:Idrift}
+    I_{DRIFT} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{\unit{mV}}{\unit{^{\circ}C}}}{185\frac{\unit{mV}}{\unit{A}}} \approx -1.4\frac{\unit{mA}}{\unit{^{\circ}C}}
 \end{equation}
 
-uzimajući u obzir datum izrade ovog rada temperatura u prostoriji $\Delta T_{ambient}$ je varirala za $\Delta T_{ambient} \approx 10^{\circ}C$.
+uzimajući u obzir datum izrade ovog rada temperatura u prostoriji $\Delta T_{ambient}$ je varirala za $\Delta T_{ambient} \approx 10\unit{^{\circ}C}$.
 
 Budući da previdom ovo nije ustanovljeno tokom dizajna sistema, u ovom trenutku, ovaj problem nije odklonjiv. 
 
-
+\vspace{0.5cm}
 
 Izlazni napon je doveden na RC filtar u pokušaju umanjenja prisurnog šuma i potom je doveden do pristupa AD konvertora mikrokontrolera.
 
@@ -499,19 +499,19 @@ Kondenzatori na Filter pinu IC, C3 i C4, zajedno sa unutrašnjom otpornošću un
  unose pol u prenosnu karakteristiku senzora, čime prave jednopolni RC filter.
 Granična učestanost nastalog filtera je
 \begin{equation}
-    R_{f(int)} = 1.7k\Omega
+    R_{f(int)} = 1.7\unit{k\Omega}
 \end{equation} 
 \begin{equation}
-    C_{filter} = 10nF
+    C_{filter} = 10\unit{nF}
 \end{equation}
 \begin{equation}
-    f_{pass} = \frac{1}{2\pi R_{f(int)} C_{filter}} = 9.36kHz = 58.82\frac{krad}{s}
+    f_{pass} = \frac{1}{2\pi R_{f(int)} C_{filter}} \approx 9.36\unit{kHz} \approx 58.82\frac{\unit{krad}}{\unit{s}}
 \end{equation}
 
 
 Spoljni RC filter takođe unosi dominantni pol koji utiče na prenosnu funkciju senzora
 \begin{equation}
-    f_{pass2} = \frac{1}{2\pi R_{8} C_{18}} = \frac{1}{2\pi 1k\Omega 100nF} = 1.59kHz = 10\frac{krad}{s}
+    f_{pass2} = \frac{1}{2\pi R_{8} C_{18}} = \frac{1}{2\pi 1\unit{k\Omega} 100\unit{nF}} \approx 1.59\unit{kHz} \approx 10\frac{\unit{krad}}{\unit{s}}
 \end{equation}
 
 čime je konačna prenosna funkcija\footnote{Transfer funkcija zanemaruje dodati offset od Vcc/2} $H_{Isens}(s)$
@@ -529,19 +529,19 @@ uklanjanje visokofrekventnog šuma.
 Pod pretpostavkom da je napon ispod maksimalnog dozvoljenog
 
 \begin{equation}
-    V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10k\Omega + 1k\Omega}{1k\Omega}3V = 33V
+    V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10\unit{k\Omega} + 1\unit{k\Omega}}{1\unit{k\Omega}}3\unit{V} = 33\unit{V}
 \end{equation}
 
 Tevenenovom teoremom, dobijamo otpornost koja figuriše u jednačini RC filtera koji se ovde formira,
 
 \begin{equation}
-    R_{eq} = R_4||R_5 = 909\Omega
+    R_{eq} = R_4||R_5 = 909\unit{\Omega}
 \end{equation}
 
 gde je granična učestanost filtera
 
 \begin{equation}
-    f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = \frac{1}{2\pi 909\Omega 10nF} = 17.5kHz = 110.01\frac{krad}{s}
+    f_{pass} = \frac{1}{2\pi R_{eq} C_{16}} = \frac{1}{2\pi 909\unit{\Omega} 10\unit{nF}} \approx 17.5\unit{kHz} \approx 110.01\frac{\unit{krad}}{\unit{s}}
 \end{equation}
 
 Ovime je konačna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
@@ -562,9 +562,8 @@ Ovime je konačna funkcija prenosa kola za akviziciju napona $H_{Vsens}(s)$
 \vspace{0.5cm}
 
 Na grafiku \ref{plot:Converter_Cycle_V&I} vide se naponi i struje tokom 2 periode rada konvertora, 
-za ulazni napon $V_{in} = 12V$, izlaznu struju $I_{out} = 100mA$, i period ispunjenosti $D = 50\%$.
-Vremenski oblici struja i napona imaju očekivane teoretske karakteristike obrađene na \textit{13E043EE},
- uz realne efekte poput pada napona usled provođenja diode D1.
+za ulazni napon $V_{in} = 12\unit{V}$, izlaznu struju $I_{out} = 100\unit{mA}$, i period ispunjenosti $D = 50\unit{\%}$.
+Vremenski oblici struja i napona imaju očekivane teoretske, uz realne efekte poput pada napona usled provođenja diode D1.
 
 
 \begin{figure}[H]
@@ -594,19 +593,19 @@ Fitovanjem koeficijenata dolazi se do
 iz čega je procenjena vrednost $L_{R1}$
 
 \begin{equation}
-    L_{R1} = k L_1 \approx 46.91nH
+    L_{R1} = k L_1 \approx 46.91\unit{nH}
 \end{equation}
 
 \pagebreak
 
 \subsection{Statička karakteristika konvertora}
 
-Na sledećoj slici se vidi zavisnost izlaznog napona od koeficijenta širine ispunjenosti i izlazne struje
+Na sledećoj slici se vidi zavisnost izlaznog napona od koeficijenta ispunjenosti i izlazne struje
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{Resources/Plots/plotVout.pdf}
-    \caption{Zavisnost izlaznog napona od izlazne struje i koeficijenta širine ispunjenosti}
+    \caption{Zavisnost izlaznog napona od izlazne struje i koeficijenta ispunjenosti}
     \label{plot:Vout_D}
 \end{figure}
 
@@ -616,23 +615,24 @@ pomnožen sa ulaznim naponom konvertora
     V_{out} = M(D)V_{in} = \frac{1}{1-D}V_{in}
 \end{equation}
 
-Kao što je već pomenuto, za izlazni napon veći od $V_{outMax} = 36.6V$ iz jednačine \ref{eq:VoutMax}, 
+Kao što je već pomenuto, za izlazni napon veći od $V_{outMax} = 36.6\unit{V}$ iz jednačine \ref{eq:VoutMax}, 
 prenaponska zaštita prekida rad konvertora, pa time ni izlazni napon nije zabeležen. 
 
 
 \pagebreak
 
 \subsection{Merenje karakteristike solarne ćelije}
+\label{sec:solar}
 
 Za potrebe eksperimentalne analize sistema izmerena je solarna ćelija nazivnih karakteristika 
 napona otvorenog kola $V_{oc}$ i struje kratkog spoja $I_{sc}$, pri dnevnom svetlu.
 
 \begin{equation}
-    V_{oc} = 4V
+    V_{oc} = 4\unit{V}
 \end{equation}
 
 \begin{equation}
-    I_{sc} = 200mA
+    I_{sc} = 200\unit{mA}
 \end{equation}
 
 Za merenje karateristike solarne ćelije, na protobordu je povezano kolo sa slike \ref{schematic:solarMeas}, gde su na mesta $V_{panel}$ i $I_{panel}$ 
@@ -647,7 +647,7 @@ dovede iz zakočenja do omske oblasti (potpunog uključenja).
 \end{figure}
 
 Za potrebe simuliranja dnevnog svetla u laboratorijskim uslovima, korišćena je H4\footnote{H4 je česta sijalica prednjeg automobliskog svetla} sijalica električne snage od $P_{light} \approx 50W$, 
-napajanje iz laboratorijskog napajanja, sa strujom $I_{light} = 4.5A$ pri naponu napajanja $V_{lab} = 12V$.
+napajanje iz laboratorijskog napajanja, sa strujom $I_{light} = 4.5\unit{A}$ pri naponu napajanja $V_{lab} = 12\unit{V}$.
 
 Slika praktične postavke solarne ćelije se nalazi u sekciji \ref{sec:exp3}
 
@@ -663,13 +663,13 @@ Na grafiku \ref{plot:solarChar} vide se zavisnost struje $I_{out}$ i snage $P_{o
 Maksimalna zabeležena struja solarne ćelije
 
 \begin{equation}
-    I_{sc(real)} = 187mA
+    I_{sc(real)} = 187\unit{mA}
 \end{equation}
 
 i maksimalni zabeleženi napon
 
 \begin{equation}
-    V_{oc(real)} = 4.27V
+    V_{oc(real)} = 4.27\unit{V}
 \end{equation}
 
 zajedno sa oblikom grafika, koji zadovoljava teoretske pretpostavke, sugerišu da su uslovi dovoljno blizu realnih za potrebe eksperimentalne analize.
@@ -677,7 +677,7 @@ zajedno sa oblikom grafika, koji zadovoljava teoretske pretpostavke, sugerišu d
 Maksimalna snaga zabeležena laboratorijskom opremom je
 
 \begin{equation}
-    P_{max} = max(V_{panel}*I_{panel}) = 639mW
+    P_{max} = max(V_{panel}*I_{panel}) = 639\unit{mW}
 \end{equation}
 
 što se vidi i na grafiku \ref{plot:solarChar}
@@ -690,12 +690,12 @@ Maksimalna snaga zabeležena laboratorijskom opremom je
 \subsection{MCU}
 
 Mikrokontroler ESP32S3\cite{ESP32S3-tech} je odabran za izradu ovog rada zbog visokog radnog takta,
-budući da je osnovni zahtev da konvertor ima učestanost prekidanja $f_s = 100kHz$, i rezoluciju širinske modulacije bolju od 1\%, 
+budući da je osnovni zahtev da konvertor ima učestanost prekidanja $f_s = 100\unit{kHz}$, i rezoluciju koeficienta ispunjenosti bolju od 1\%, 
 to jest mininmum 100 koraka tokom jednog perioda.
 
 Zaokruženo na 8 bita minimalni takt mikrokontrolera je
 \begin{equation}
-    f_{clk} > 100kHz * 2^8 = 25.6MHz
+    f_{clk} > 100kHz * 2^8 = 25.6\unit{MHz}
 \end{equation}
 
 što osnovne Arduino pločice zasnovane na Atmega328p, ne zadovoljavaju.
@@ -714,7 +714,7 @@ zbog eventualne interferencije sa RF modulima unutar samog integrisanog kola, š
 
 
 Na osnovu tehničke dokumentacije ovog mikrokontrolera, AD konvertoru je neophodno 25 taktnih ciklusa kako bi se obavila jedna konverzija,
-i da pritom učestanost takta veća od $f_{clkADC} > 5MHz$ smanjuje rezoluciju konverzije.
+i da pritom učestanost takta veća od $f_{clkADC} > 5\unit{MHz}$ smanjuje rezoluciju konverzije.
 
 Kako se usled naglog prekidanja MOSFET-a pojavljuju implusne smetnje, predloženo rešenje je da konvertor bude ugašen tokom trajanja AD konverzije na sva 4
 kanala koja treba uzorkovati.
@@ -725,7 +725,7 @@ Imajući u vidu prethodne činjenice minimalno teoretsko vreme potrebno za uzast
 i broj neophodnih ciklusa po odbirku $N_{cycle} = 25$, dobija se kao  
 
 \begin{equation}
-    t_{sample} = \frac{N_{ch}N_{cycle}}{f_{clkADC}} = \frac{4 * 25}{5MHz} = 20\mu s
+    t_{sample} = \frac{N_{ch}N_{cycle}}{f_{clkADC}} = \frac{4 * 25}{5\unit{MHz}} = 20\unit{\mu s}
 \end{equation}
 
 ova procena ne uračunava vreme potrebno za pokretanje AD konverzije i prikupljanje podataka iz konvertora.
@@ -750,7 +750,7 @@ Bitan deo harvera MCPWM je mogućnost ``maskiranja'' njegovog izlaza bez potrebe
 Prikupljanje vredosti napona odvija se kroz softverski tajmer konfigurisan da prikuplja i obrađuje odbirke sa učestanošću $f_{sample}$ od 
 
 \begin{equation}
-    f_{sample} = 100Hz
+    f_{sample} = 100\unit{Hz}
 \end{equation}
 
 Procedura počinje tao što se jezgro procesora ``zaključava'' (sprečava se prekidanje izvršavanja koda), izlaz MCPWM se isključuje, 
@@ -764,19 +764,19 @@ Nakon ovoga dobijaju se neobrađeni podaci o naponima sa AD konvertora.
 
 Ovaj proces ima fiksno trajanje od
 \begin{equation}
-    t_{sample} \approx 35\mu s
+    t_{sample} \approx 35\unit{\mu s}
 \end{equation}
 što je zagarantovano sprečavanjem prekida izvršavanja koda.
 
 Kako se ovo izvršava periodično, u graničnom slučaju kada je MOSFET uključen sve vreme, 
-dolazimo do maksimalne greške koeficienta ispunjenosti MOSFET-a, koji se dobija kao
+dolazi se do maksimalne greške koeficienta ispunjenosti, koji se dobija kao
 
 \begin{equation}
-    \Delta D_{error} = t_{sample}f_{sample}*100\% = 0.35\%
+    \Delta D_{error} = t_{sample}f_{sample}*100\unit{\%} = 0.35\unit{\%}
 \end{equation}
 
-koja opada linearno sa smanjenjem zadatog keoficijenta širinske modulacije, i time ne predstalja primetnu promenu pri radu konvertora.
-Neobrađeni koeficienti se prosleđuju bibiotetičkoj funkciji koja neoznačene brojeve od 12 bita konvertuje u ekvivalente napone u milivoltima,
+koja opada linearno sa smanjenjem zadatog koeficijenta ispunjenosti, i time ne predstalja primetnu promenu pri radu konvertora.
+Neobrađeni odbirci se prosleđuju bibiotetičkoj funkciji koja neoznačene brojeve od 12 bita konvertuje u ekvivalente napone u milivoltima,
  uz kompenzaciju nelinearnosti AD konvertora.
 
 \vspace{0.5cm}
@@ -796,82 +796,169 @@ gde je koeficient $\alpha = 0.01$, odakle je transfer funkcija u z domenu
     H(z) = \frac{z\alpha}{z-(1-\alpha)}
 \end{equation}
 
-i bilinearnom transformacijom uz $T_s = \frac{1}{f_sample} = 0.01s$ uz aproksimaciju dobijamo
+i bilinearnom transformacijom uz $T_s = \frac{1}{f_sample} = 0.01\unit{s}$ uz aproksimaciju dobijamo
 
 \begin{equation}
-    H_{digital} = \frac{1}{2} \frac{\frac{s}{2*10^2}+1}{s+1}
+    H_{digital} = \frac{\frac{s}{2*10^2}+1}{s+1}
 \end{equation}
 
 sa polom u $s_p = -1$ odakle je granična učestanost filtera
 
 \begin{equation}
-    f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} \approx 0.15Hz
+    f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} \approx 0.15\unit{Hz}
 \end{equation}
 
 čime ovaj pol značajno nadjačava polove dobijene analognim filtriranjem i kompletna transfer funkcija 
 svih prikupljenih signala se može njime aproksimirati. 
 
 
-
+\pagebreak
 
 
 \subsection{Algoritam}
 
-Ovo je najveća odluka koja još nije doneta, i sledi pitanje:
-\begin{center}
-    Da li je dovoljno implementirati samo Hill-Climb algoritam?
-\end{center}
-Kao što je to urađeno u referentnom radu?\footnote{MAXIMUM POWER POINT TRACKING
-CONTROL SYSTEM OF
-PHOTOVOLTAIC MODULE USING FREE
-SOFTWARE AND STANDARD
-LABORATORY EQUIPMENT, Vladan Lazarević, Milan Bjelica, Predrag Pejović}
+Hill Climber algoritam implementiran u ovom radu opisan je kroz sledeći diagram toka.
 
 \vspace{1cm}
 
-Budući da ovo predstavlja nelinearni sistem upravljanja, 
-da li je osnovana pretpostavka da tumačenje prenosne funkcije samog konvertora nema smisla, 
-osim u vidu merenja vremena ustaljenja izlaza?
+\begin{center}
+    \begin{tikzpicture}[node distance=10mm and 10mm,
+                        action/.append style={rectangle,draw=black!60,minimum size=10mm},
+                        choice/.append style={diamond,draw=black!60,minimum height=25mm,minimum width=50mm,aspect=2}]
 
-Nije ostalo zabeleženo, ali bi vreme ustaljenja trebalo da bude $t_{settle} \approx 2-4ms$.
+        \node (acquire)         [action]                        {Pin = avgVin * avgIin};
+        \node (comOld)          [choice,below = of acquire]     {Pin > Pin\_old};
+        \node (updateOld)       [action,below = of comOld]      {Pin\_old = Pin};
+        \node (increment)       [action,below = of updateOld]   {duty += climbDir*climbStep};
+        \node (limLow)          [choice,below = of increment]   {duty > 0};
+        \node (limHigh)         [choice,below = of limLow]      {duty < maxDuty};
+        \node (setDuty)         [action,below = of limHigh]     {PWMset(duty)};
 
-Takođe kalem L1 je lako zamenljiv budući da su na njega zalemljeni pin headeri, 
-tako da se induktivnost može smanjiti radi bržeg odziva sistema.
+        \node (flip)            [action,left = of updateOld]    {climbDir = -climbDir};
+        \node (clipLow)         [action,left = of limLow]       {duty = 0};
+        \node (clipHigh)        [action,left = of limHigh]      {duty = maxDuty};
+
+
+        \draw [->] (acquire)    -- (comOld);
+        \draw [->] (comOld)     -- node[anchor = west]{True} (updateOld);
+        \draw [->] (comOld)     -| node[anchor = south]{False} (flip);
+        \draw [->] (flip)       --  (updateOld);
+
+        \draw [->] (updateOld)  -- (increment);
+
+        \draw [->] (increment)  -- (limLow);
+        \draw [->] (limLow)     -- node[anchor = west]{True} (limHigh);
+        \draw [->] (limLow)     -- node[anchor = south]{False} (clipLow);
+        \draw [-] (clipLow)     |- ([yshift=-5mm] limLow.south);
+        
+        \draw [->] (limHigh)    -- node[anchor = south]{False} (clipHigh);
+        \draw [-] (clipHigh)    |- ([yshift=-5mm] limHigh.south);
+
+        \draw [->] (limHigh)    -- node[anchor = west]{True} (setDuty);
+
+        \draw [->] (setDuty)    -- ([xshift=25mm] setDuty.east) |- (acquire);
+    \end{tikzpicture}    
+\end{center}
+
+Algoritam se pokreće sa učestanošću od 1Hz na odbircima \textit{avgVin} i \textit{avgIin} dobijenih nakon digitalnog filtriranja.
+Uslov za pronalaženje tačke maksimalne snage ovim algoritmom je da je funkcija $P_{in}(D)$ neprekidna i bitonična, sa jednom maksimalnom vrednošću.
+
+
+Promenljiva \textit{climbStep} predstavlja korak kojim algoritam ispituje funkciju, i njegov uticaj na brzinu odziva če biti ispitan u okviru ekspreimentalne analize.
+
+\textit{PWMset(duty)} je oznaka za metodu koja izmenjuje koeficijent ispunjenosti.
+ Poređenje sa \text{duty} sa nulom vrši se jer je koeficient ispunjenost nenegativna veličina,
+  a poređenje sa \textit{maxDuty} zbog bezbednosti kako izlazni napon ne bi nekontrolisano rastao.
+
+
 
 
 \pagebreak
 
 \section{Eksperimentalna analiza sistema}
-Ovde pomenuti da su zabeležene struje krajnje ilustrativnog karaktera, pozvati se na činj-enicu da se koriste otpornici kao potrošači i da je merenje napona pouzdano.
+Za potrebe ekperimentalne analize sistema urađena su 3 eksperimenta, 
+kako je zbog jednačine \ref{eq:Idrift} unet nepoznati pomeraj nule strujnog senzora, grafici prvenstveno imaju kvalitativni značaj.
 
-Treba probrati ove grafike/eksperimente.
+Metrike kojima se procenjuje efikasnost rada sistema su : vreme do pronalaska tačke makimalne snage, 
+prosečna greška ostavrene makimalne snage u odnosu na teoretsku
+i makimalna devijacija snage u odnosu na makimalnu ostvarenu.
 
+\vspace{0.5cm}
+
+Vreme ustaljenja $t_{settle}$ se računa od trenutka pokretanja algoritma do prvog premašaja maksimalne snage.
+
+Prosečna snaga $P_{avg}$ se računa za snagu ostvarenu nakon ustaljenja sistema.
+
+Podrhtavanje snage $P_{ripple}$ se računa kao 
+
+\begin{equation}
+    P_{ripple} = \frac{max(|P - P_{avg}|)}{P_{avg}}
+\end{equation}
+
+Greška snage usled merenja strujnog senzora $P_{dev}$ se računa kao
+
+\begin{equation}
+    P_{dev} = \frac{P_{avg} - P_{real}}{P_{real}}
+\end{equation}
+
+ 
 \subsection{Eksperiment 1}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment1.pdf}
-    \caption{Postavka 1, Električna šema}
-    \label{schematic:exp1}
-\end{figure}
+Na ulaz MPPT postavljeno je laboratorijsko napajanje kome su ograničeni izlani napon $V_{lab(MAX)} = 2\unit{V}$ i izlazna struja $I_{lab(MAX)} = 400\unit{mA}$.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 10\unit{\Omega}$.
+
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r5s.pdf}
-    \caption{Postavka 1, korak 5\%}
-    \label{plot:exp1A}
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment1.pdf}
+        \caption{Postavka 1 : Električna šema}
+        \label{schematic:exp1}
 \end{figure}
 
+Maksimalna snaga koju izvor može da preda je $V_{lab(MAX)} * I_{lab(MAX)} = 800\unit{mW}$.
+Kako je procenjena struja dovoljno velika, za ovaj ekperiment se može verovati očitavanju strjnog senzora, pa se i merenje snage uzima kao tačno.
+    
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r2s.pdf}
-    \caption{Postavka 1, korak 2\%}
-    \label{plot:exp1B}
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r5s.pdf}
+        \caption{korak 5\%}
+        \label{plot:exp1A}
+    \end{subfigure}
+    
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r2s.pdf}
+        \caption{korak 2\%}
+        \label{plot:exp1B}
+    \end{subfigure}
+
+    \caption{Postavka 1}
 \end{figure}
+
+Sa grafika \ref{plot:exp1A} i \ref{plot:exp1B} dobijaju se očekivana merenja. 
+Vreme potrebno za pronalaženje tačke maksimalne snage je obrnuto proporcionalno koraku algoritma i devijaciji snage nakon ustaljenja sistema.
+
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 10s & 626mW & 6.62\% & -12.5\%\\
+        \hline
+        2\% & 23s & 679mW & 1.84\% & -12.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+
 
 \pagebreak
 
 \subsection{Eksperiment 2}
+
+Na ulaz MPPT postavljeno je laboratorijsko napajanje napona $V_{lab} = 4\unit{V}$ sa redno povezanim otpornikom $R_s = 20\unit{\Omega}$.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 100\unit{\Omega}$.
 
 \begin{figure}[H]
     \centering
@@ -880,46 +967,132 @@ Treba probrati ove grafike/eksperimente.
     \label{schematic:exp2}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel5s.pdf}
-    \caption{Postavka 2, korak 5\%}
-    \label{plot:exp2A}
-\end{figure}
+Redna otpornost stvara strujno naponsku karakteristiku oblika parabole, gde se maksimalna snaga postiže kada se na ulazu MPPT-a nalazi 
+
+\begin{equation}
+    V_{p(MAX)} = V_{lab}/2 = 2\unit{V}
+\end{equation}
+
+koja iznosi
+
+\begin{equation}
+    P_{MAX} = \frac{V_{lab}}{4R_s} = 200\unit{mW}
+\end{equation}
+
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel.pdf}
-    \caption{Postavka 2, korak 2\%}
-    \label{plot:exp2B}
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel5s.pdf}
+        \caption{korak 5\%}
+        \label{plot:exp2A}
+    \end{subfigure}
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel.pdf}
+        \caption{korak 2\%}
+        \label{plot:exp2B}
+    \end{subfigure}
+
+    \caption{Postavka 2}
 \end{figure}
+
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 12s & 224mW & 5.73\% & +12\%\\
+        \hline
+        2\% & 66s & 251mW & 5.94\% & +25.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+
+Na grafiku \ref{plot:exp2A} nema spornih događaja, dok na grafiku \ref{plot:exp2B} može da se vidi jedan od problema prouzrokovan šumom merenja.
+Budući da je za rad Hill Climber algoritma neophodno da funkcija bude bitonična,
+ šum senzora čini algoritam neodlučnim, budući da nije moguće sa sigurnošću odrediti da li se snaga povećala.
+Kako se za šum senzora unosi nesigurnost, 
+mali koraci pretraživanja algoritma mogu proizvesti promene snage koje se odražavaju tek nakon broja iteracija mnogo većeg nego u idealnom slučaju.
+Za $t \in [16\unit{s},60\unit{s}]$ može se videti da algoritam više puta menja znak iako se znak $\frac{dP}{dD}$ ne menja.
+
+Za premašaj teoretski ostvarive snage odgovorni su temperaaturna zavisnost strujnih senzora i nesigurnost rednog otpornika $R_s$.
 
 \pagebreak
 
 \subsection{Eksperiment 3}
 
+Na ulaz MPPT postavljeno je solarna ćelija opisana u sekciji \ref{sec:solar}. Na slici \ref{img:exp3img} vidi se praktična postavka eksperimenta.
+Kako bi se maksimalno iskoristilo dostupno svetlo sijalice, prekrivena je reflektorom od aluminijumske folije.
+ Sijalica i solarna ćelija se nalaze na rastojanju od 5cm. Grafik \ref{plot:solarChar} dobijen je merenjem pod istim okolnostima.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 100\unit{\Omega}$.
+
 \label{sec:exp3}
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment3.pdf}
-    \caption{Postavka 3, Električna šema}
-    \label{schematic:exp3}
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment3.pdf}
+        \caption{Električna šema}
+        \label{schematic:exp3}
+    \end{subfigure}
+
+    \par\bigskip
+ 
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/experimentPicture.png}
+        \caption{Slika praktične postavke}
+        \label{img:exp3img}
+    \end{subfigure}
+
+    \caption{Postavka 3}
 \end{figure}
 
-\begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel5s.pdf}
-    \caption{Postavka 3, korak 5\%}
-    \label{plot:exp3A}
-\end{figure}
+Maksimalna snaga solarne ćelije izmerena u \ref{sec:solar} iznosi $P_{solar(MAX)} = 639\unit{mW}$
+
+
 
 \begin{figure}[H]
-    \centering
-    \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel2s.pdf}
-    \caption{Postavka 3, korak 2\%}
-    \label{plot:exp3B}
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel5s.pdf}
+        \caption{korak 5\%}
+        \label{plot:exp3A}
+    \end{subfigure}
+
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel2s.pdf}
+        \caption{korak 2\%}
+        \label{plot:exp3B}
+    \end{subfigure}
+    \caption{Postavka 3}
 \end{figure}
+
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 12s & 722mW & 12.68\% & +12.8\%\\
+        \hline
+        2\% & 32s & 617mW & 6.39\% & -3.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+
+Kako bi se sprečilo pregrevanje solarne ćelije, sijalica je uključivana kratkotrajno, tako da je za grafik \ref{plot:exp3A} 
+vreme ustaljenja računato od uključivanja sijalice ($\sim$25s).
+Prilikom izvedbe ovog eksperimenta je došlo do brojnih problema, uključujući i osetljivost praktične postavke eksperimenta,
+ tako da se dobijeni rezultati veoma razlikuju međusobno ali i od teoretskih.
+
+Rad samog sistema je ispunio očekivanja postavljena na prethodna dva eksperimenta. 
+Eksperiment bi trebalo ponoviti u bolje kontrolisanim uslovima, radi prikupljanja kvalitetnijih merenja.
 
 
 
@@ -939,7 +1112,7 @@ Treba probrati ove grafike/eksperimente.
 CONTROL SYSTEM OF
 PHOTOVOLTAIC MODULE USING FREE
 SOFTWARE AND STANDARD
-LABORATORY EQUIPMENT}.
+LABORATORY EQUIPMENT},
   University of Belgrade, School of Electrical Engineering, Belgrade, Serbia,
   2015.
 
@@ -969,7 +1142,7 @@ LABORATORY EQUIPMENT}.
     Allegro microsystems,
     \emph{ACS712, Fully Integrated, Hall-Effect-Based Linear Current Sensor IC
 with 2.4 kVRMS Isolation and a Low-Resistance Current Conductor},
-    Dostupno na \href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}.
+    Dostupno na \href{https://www.allegromicro.com/~/media/files/datasheets/acs712-datasheet.ashx}{https://www.allegromicro.com/\textasciitilde/media/files/datasheets/acs712-datasheet.ashx}.
     
 \bibitem{IR2121}
         International Rectifier,
