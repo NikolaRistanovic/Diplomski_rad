@@ -142,8 +142,12 @@
     izrađen je ``pratilac tačke maksimalne snage'' (\emph{eng. Maximum power point tracker}) u nastavku MPPT.
     Konvertor za koji se autor opredelio prilikom razrade rada je ``čoper podizač napon'' (\emph{eng. Boost converter}) sa jednim prekidačem u nastavku ``boost konvertor''.
     Algoritam upravljanja, koji je u ovom radu implementiran, koji traži optimalnu radnu tačku u literaturi na engleskom naziva se ``Hill climber''.
-    Eksperimentalom analizom ustanovljeno je da MPPT stabilo funkcioniše na širokom opsegu ulaznih napona i struja, uz probleme nastale mernom nesigurnošću merenja struje. 
+    Eksperimentalom analizom ustanovljeno je da MPPT funkcioniše stabilno, uz probleme nastale mernom nesigurnošću prilikom merenja miliamperskih struja. 
     
+    \vspace{1cm}
+
+    \textbf{Ključne reči : Boost konvertor, konvertor snage, Praćenje tačke maksimalne snage, Digitalno upravljanje, Hill Climbing algoritam}
+
     \vspace{1cm}
     
     
@@ -192,10 +196,12 @@ Ovaj uređaj se, prevedeno sa engleskog jezika, naziva ``tragač tačke maksimal
 
 \vspace{0.5cm}
 
-U ovom radu MPPT je implementiran na topologiji boost konvertora sa jednim prekidačem, kojim se upravlja pomoću mikrokontrolera.
+U ovom radu izložen je pokušaj iplementacije MPPT-a na topologiji boost konvertora sa jednim prekidačem, kojim se upravlja pomoću mikrokontrolera.
 
-Algoritam za pronalaženje snage koji je implementiran pod nazivom ``Hill Climber'', ima promeljiv inkrementalni korak kojim traži maksimalnu snagu,
+Algoritam za pronalaženje snage koji je implementiran pod nazivom ``Hill Climber'', ima podesiv korak kojim traži maksimalnu snagu,
  kao što je to urađeno u referentnom radu\cite{lazarevic}.
+
+U radu će se razmatrati brzina i efikasnost razvijenog sistema.
 
 Ekperimentalnom analizom ispitane su preciznost i brzina pronalaženja tačke maksimalne snage.
 
@@ -568,7 +574,7 @@ Vremenski oblici struja i napona imaju očekivane teoretske, uz realne efekte po
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{Resources/Plots/ForSafeKeeping.png}
+    \includegraphics[width=\textwidth]{Resources/Plots/ForSafeKeeping.pdf}
     \caption{Vremenski oblici struja i napona u konvertoru}
     \label{plot:Converter_Cycle_V&I}
 \end{figure}
@@ -617,6 +623,12 @@ pomnožen sa ulaznim naponom konvertora
 
 Kao što je već pomenuto, za izlazni napon veći od $V_{outMax} = 36.6\unit{V}$ iz jednačine \ref{eq:VoutMax}, 
 prenaponska zaštita prekida rad konvertora, pa time ni izlazni napon nije zabeležen. 
+
+\medskip
+
+Za $I_{out} = 20\unit{mA}$ vidi se devijacija od ideane krive,
+ ovo je očekivano budući da je konvertor ušao u diskontinualni režim rada,
+ali kako ta činjenica ne utiče na dinamiku sistema, neće se dalje razmatrati.
 
 
 \pagebreak
@@ -1100,6 +1112,32 @@ Eksperiment bi trebalo ponoviti u bolje kontrolisanim uslovima, radi prikupljanj
 \pagebreak
 
 \section{Zaključak}
+
+Na osnovu eksperimenata može se zaključiti da sistem izvršava očekivani zadatak, praćenje tačke maskimalne snage.
+Tokom eksperimenata maksimalna snaga ekstrahovana iz izvora bila je $722\unit{mW}$. Najbrže postignuto vreme bilo je $10\unit{s}$.
+
+
+\bigskip
+
+Brzina odziva sistema značajno je sporija od one postignute u referentnom radu\cite{lazarevic},
+ i glavni uzročnik toga je merna nesigurnost strujnog senzora korišćenog u ovom radu.
+Imajući to u vidu osnovni vid daljeg razvoja ovakvog sistema bio bi odabir adekvatnijeg senzora, mernog opsega bližeg očekivanom,
+kao i kalibracija nulte tačke prilikom svakog pokretanja.
+Takođe odabir tehnologije izrade senzora dramatično utiče na mernu nesigurnost, 
+pa bi shodno porebama sistema trebalo razmotriti korišćenje strujnih senzora zasnovanih na ``shunt'' otpornicima,
+ budući da se pokazuju kao precizniji za date uslove.
+
+\bigskip
+
+Dodatno unapređenje bi se postiglo izradom štampane ploče, kako bi se umanjile radioacione smetnje prouzrokovane prekidanjem MOSFET-a,
+ kao i primereniji ``gate driver'' otpornik, kako bi se tranzienti dodatno ublažili, 
+ u svrhe jednostavnijeg merenja relevantih električnih veličina.
+
+\bigskip
+
+Što se tiče samog sistema u trenutnom stanju, ostaje da se eksperimentalno ispita opseg napona i struja izvora 
+koje bi sistem mogao da podnese, u svrhe maksimalnog iskorišćenja fizičkih mogućnosti.
+
 
 \pagebreak
 
