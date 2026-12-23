@@ -1,7 +1,7 @@
 # Fdb version 4
-["pdflatex"] 1797996025.95952 "/home/rista/Faks/Diplomski_rad/Presentation/presentation.tex" "presentation.pdf" "presentation" 1797996028.58967 0
+["pdflatex"] 1798013072.91106 "/home/rista/Faks/Diplomski_rad/Presentation/presentation.tex" "presentation.pdf" "presentation" 1798013076.48182 0
   "/etc/texmf/web2c/texmf.cnf" 1766019485.41513 475 c0e671620eb5563b2130f56340a5fde8 ""
-  "/home/rista/Faks/Diplomski_rad/Presentation/presentation.tex" 1797996023.16121 12503 080b4376f07751a8488d782ec3b16d9a ""
+  "/home/rista/Faks/Diplomski_rad/Presentation/presentation.tex" 1798013072.63825 12510 815ad80f6d9d28d58d64cf8580158717 ""
   "/usr/share/texlive/texmf-dist/fonts/map/fontname/texfonts.map" 1577235249 3524 cb3e574dea2d1052e39280babc910dc8 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecsi1000.tfm" 1136768653 3584 87c00098505ed1ab5849d7a05016cb73 ""
   "/usr/share/texlive/texmf-dist/fonts/tfm/jknappen/ec/ecss0500.tfm" 1136768653 3584 3cb5b0e5e7e89823423413806ab1d938 ""
@@ -313,12 +313,12 @@
   "Resources/experimentPicture.png" 1797781814.72035 9018072 47ca6034c4a4b8bf5ece3b55ca9a6955 ""
   "Resources/linijski.eps" 1784373978 1890970 d601c898426f860b1b99637c1c773ef8 ""
   "Screenshot_2026-12-23_03-42-22.png" 1797993757.56633 45046 a7e8d2ae6f02452fbdcb5e4b5b5eb823 ""
-  "presentation.aux" 1797996028.47913 7992 4c6929f9118029272f340fc23ed71b10 "pdflatex"
-  "presentation.nav" 1797996028.48013 4691 b79473b0485b73fbb1f27d66121aae5e "pdflatex"
-  "presentation.out" 1797996028.48013 754 2a2f6715a8608af460d51aeb951bfc05 "pdflatex"
-  "presentation.tex" 1797996023.16121 12503 080b4376f07751a8488d782ec3b16d9a ""
-  "presentation.toc" 1797996028.48013 316 e430a16ab41216455e673399bdb344d5 "pdflatex"
-  "presentation.vrb" 1797996027.05815 168 39711b2aad8269d4ad74116e31777719 "pdflatex"
+  "presentation.aux" 1798013076.31311 7995 49221926b7a323388e8102f55c86692e "pdflatex"
+  "presentation.nav" 1798013076.31411 4693 edaeedb673a1c9f40c6756a7f3d546ae "pdflatex"
+  "presentation.out" 1798013076.31411 759 f37abada620eb029c0e37af4b5f215dd "pdflatex"
+  "presentation.tex" 1798013072.63825 12510 815ad80f6d9d28d58d64cf8580158717 ""
+  "presentation.toc" 1798013076.31411 317 002d3dce1a10618c85aed6429654c994 "pdflatex"
+  "presentation.vrb" 1798013074.37418 168 39711b2aad8269d4ad74116e31777719 "pdflatex"
   (generated)
   "presentation.aux"
   "presentation.log"

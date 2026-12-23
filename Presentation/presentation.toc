@@ -1,6 +1,6 @@
 \beamer@sectionintoc {1}{Uvod}{3}{0}{1}
 \beamer@sectionintoc {2}{Hardver}{12}{0}{2}
 \beamer@sectionintoc {3}{Merenje struje i napona}{19}{0}{3}
-\beamer@sectionintoc {4}{Digtalna obrada i upravljanje}{24}{0}{4}
+\beamer@sectionintoc {4}{Digitalna obrada i upravljanje}{24}{0}{4}
 \beamer@sectionintoc {5}{Algoritam}{27}{0}{5}
 \beamer@sectionintoc {6}{Eksperimentalna analiza}{30}{0}{6}

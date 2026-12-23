@@ -24,7 +24,7 @@
    
 \subtitle{Digitalno upravljanje boost konvertorom sa ciljem ekstrakcije maksimalno raspoložive snage solarnog panela}
 \author{Nikola Ristanović}
-\institute{Elektrotehnički fakultet univerziteta u Beogradu}
+\institute{Elektrotehnički fakultet Univerziteta u Beogradu}
 \titlegraphic{\hfill\includegraphics[height=1.5cm]{Resources/linijski.eps}}
 \date{\today}
 
@@ -44,7 +44,7 @@
     \begin{itemize}
         \item MPPT - \textbf{M}aximum \textbf{P}ower \textbf{P}oint \textbf{T}racker
         \item Na neki način ``pretražuje'' opseg izvora/generatora 
-        \item Prilagođava se izvoru ta iz njega crpi maksimalnu snagu
+        \item Prilagođava se izvoru,te iz njega crpi maksimalnu snagu
     \end{itemize}
 
 \end{frame}
@@ -118,9 +118,9 @@
 
 \begin{frame}{Prilagođenje}
     \begin{itemize}
-        \item Koristi se Boost konvertor, sa frekvencijom prekidana od 100kHz
+        \item Koristi se Boost konvertor, sa frekvencijom prekidanja od 100kHz
         \item Spada u kategoriju DC-DC konvertora
-        \item Ima veiku efikasnost
+        \item Ima veliku efikasnost
         \item Generiše veći izlazni napon od ulaznog
         \item Teoretski moguće koristiti linearne regulatore, ali uređaj gubi smisao
     \end{itemize}
@@ -212,7 +212,7 @@
 \begin{frame}{Kako (ne)meriti struju}
     \begin{itemize}
         \item Za potrebe rada korišćeni su izvori male snage, a time i male struje reda veličine 10-100mA.
-        \item Korišćeni struni senzor je bidirekcioni sa max. strujom od 5A
+        \item Korišćeni strujni senzor je bidirekcioni sa max. strujom od 5A
         \item Osetljivost senzora je $185\frac{\mathrm{mV}}{\mathrm{A}}$
         \item Konvertovano $0.185\frac{\mathrm{mV}}{\mathrm{mA}}$
         \item U startu nije sjajno, ali merljivo
@@ -235,7 +235,7 @@
         \vfill
 
 
-        Ali se se nakon digitalnog filtriranja signal doveo u korisno stanje...
+        Ali se nakon digitalnog filtriranja signal doveo u korisno stanje...
     \end{center}
     
 \end{frame}
@@ -265,7 +265,7 @@
     \end{center}
 \end{frame}
 
-\section{Digtalna obrada i upravljanje}
+\section{Digitalna obrada i upravljanje}
 
 \begin{frame}{Prikupljanje napona}
     \begin{itemize}
@@ -280,7 +280,7 @@
 \end{frame}
 
 \begin{frame}{Digitalni filter}
-    Primenjen je filtar propusnik niskih učestanosti
+    Primenjen je filter propusnik niskih učestanosti
 
     \vfill
 
@@ -348,7 +348,7 @@
 
 \begin{frame}{Eksperiment 1 - postavka}
 
-Na ulaz MPPT postavljeno je laboratorijsko napajanje kome su ograničeni izlani napon $V_{lab(MAX)} = 2\mathrm{V}$ i izlazna struja $I_{lab(MAX)} = 400\mathrm{mA}$.
+Na ulaz MPPT postavljeno je laboratorijsko napajanje kome su ograničeni izlazni napon $V_{lab(MAX)} = 2\mathrm{V}$ i izlazna struja $I_{lab(MAX)} = 400\mathrm{mA}$.
 Opterećenje MPPT-a predstavlja otpornik od $R_p = 10\mathrm{\Omega}$.
 
 
@@ -358,12 +358,12 @@ Opterećenje MPPT-a predstavlja otpornik od $R_p = 10\mathrm{\Omega}$.
 \end{figure}
 
 Maksimalna snaga koju izvor može da preda je $V_{lab(MAX)} * I_{lab(MAX)} = 800\mathrm{mW}$.
-Kako je procenjena struja dovoljno velika, za ovaj ekperiment se može verovati očitavanju strjnog senzora, pa se i merenje snage uzima kao tačno.
+Kako je procenjena struja dovoljno velika, za ovaj eksperiment se može verovati očitavanju strujnog senzora, pa se i merenje snage uzima kao tačno.
     
 \end{frame}
 
 
-\begin{frame}{Eksperimet 1 - Rezultati}
+\begin{frame}{Eksperiment 1 - Rezultati}
 
 \begin{figure}[H]
     \begin{subfigure}{\textwidth}
@@ -395,7 +395,7 @@ Opterećenje MPPT-a predstavlja otpornik od $R_p = 100\mathrm{\Omega}$.
 \end{figure}
 
 \begin{center}
-    $ P_{MAX} = \frac{V_{lab}}{4R_s} = 200\mathrm{mW}$
+    $ P_{MAX} = \frac{V_{lab}^2}{4R_s} = 200\mathrm{mW}$
 \end{center}
 
 \end{frame}
@@ -477,9 +477,9 @@ Maksimalna snaga solarne ćelije iznosi $P_{solar(MAX)} = 639\mathrm{mW}$
         \hline
         korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
         \hline
-        5\% & 10s & 626mW & 6.62\% & -12.5\%\\
+        5\% & 10s & 626mW & 6.62\% & -21.8\%\\
         \hline
-        2\% & 23s & 679mW & 1.84\% & -12.5\%\\
+        2\% & 23s & 679mW & 1.84\% & -15.1\%\\
         \hline
 
     \end{tabular}
