@@ -1,0 +1,519 @@
+\documentclass[10pt]{beamer}
+
+\usetheme[progressbar=frametitle]{metropolis}
+\usepackage{appendixnumberbeamer}
+\usefonttheme[onlymath]{serif}
+\usepackage[T1]{fontenc}
+
+\usepackage{booktabs}
+\usepackage[scale=2]{ccicons}
+
+\usepackage{pgfplots}
+\usepgfplotslibrary{dateplot}
+					%% Коришћење слика
+\usepackage{subcaption}	
+
+\usepackage{tikz}
+\usetikzlibrary {shapes.geometric}
+\usetikzlibrary{positioning}
+
+\usepackage{xspace}
+\newcommand{\themename}{\textbf{\textsc{metropolis}}\xspace}
+
+\title{Diplomski rad}
+   
+\subtitle{Digitalno upravljanje boost konvertorom sa ciljem ekstrakcije maksimalno raspoložive snage solarnog panela}
+\author{Nikola Ristanović}
+\institute{Elektrotehnički fakultet univerziteta u Beogradu}
+\titlegraphic{\hfill\includegraphics[height=1.5cm]{Resources/linijski.eps}}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{frame}{Table of contents}
+  \setbeamertemplate{section in toc}[sections numbered]
+  \tableofcontents%[hideallsubsections]
+\end{frame}
+
+\section[Uvod]{Uvod}
+
+\begin{frame}{Šta je MPPT?}
+
+    \begin{itemize}
+        \item MPPT - \textbf{M}aximum \textbf{P}ower \textbf{P}oint \textbf{T}racker
+        \item Na neki način ``pretražuje'' opseg izvora/generatora 
+        \item Prilagođava se izvoru ta iz njega crpi maksimalnu snagu
+    \end{itemize}
+
+\end{frame}
+
+\begin{frame}{Primeri izvora}
+
+    \begin{itemize}
+        \item Baterije
+        \item Elektromehanički generatori
+        \item \textbf{Solarne ćelije} 
+    \end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Laboratorijsko napajanje}
+
+\begin{figure}
+    \includegraphics[width=0.9\textwidth]{Exp1.pdf}
+\end{figure}
+
+\end{frame}
+
+
+
+\begin{frame}{Realan izvor}
+
+\begin{figure}
+    \includegraphics[width=0.9\textwidth]{Exp2.pdf}
+\end{figure}
+
+\end{frame}
+
+
+
+\begin{frame}{Solarna ćelija}
+
+\begin{figure}
+    \includegraphics[width=\textwidth]{Resources/SolarChar.pdf}
+\end{figure}
+
+\end{frame}
+
+
+
+\begin{frame}{Kolo za merenje nepoznate karakteristike}
+
+\begin{figure}
+    \includegraphics[width=\textwidth]{Resources/PDFs/MeasuringPanel.pdf}
+\end{figure}
+
+\end{frame}
+
+
+\begin{frame}{Zašto MPPT?}
+\centering
+    ?
+
+\end{frame}
+
+\begin{frame}{Zašto MPPT?}
+\begin{itemize}
+        \item Ako je snaga ograničena
+        \item Povećana efikasnost
+        \item U slučaju rezervi električne energije, brže punjenje
+        \item \textbf{Solarne ćelije se dodatno greju ako nisu opterećene} 
+    \end{itemize}
+
+\end{frame}
+
+\section{Hardver}
+
+\begin{frame}{Prilagođenje}
+    \begin{itemize}
+        \item Koristi se Boost konvertor, sa frekvencijom prekidana od 100kHz
+        \item Spada u kategoriju DC-DC konvertora
+        \item Ima veiku efikasnost
+        \item Generiše veći izlazni napon od ulaznog
+        \item Teoretski moguće koristiti linearne regulatore, ali uređaj gubi smisao
+    \end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Električna šema}
+
+\begin{figure}
+    \hspace*{-1cm}
+    \includegraphics[width=\paperwidth]{Resources/PDFs/BoostMain.pdf}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}[fragile]{Gate driver}
+    \begin{figure}
+        \centering
+        % \hspace*{-1cm}
+        \includegraphics[height=0.8\paperheight]{Resources/PDFs/Driver.pdf}
+        
+    \end{figure}
+    
+
+\end{frame}
+
+
+\begin{frame}[plain,fragile]{Ispitivanje konvertora}
+
+    \begin{figure}
+        \hspace*{-1cm}
+        \includegraphics[width=\paperwidth]{Resources/Plots/plotVout.pdf}
+        
+    \end{figure}
+    
+
+\end{frame}
+
+
+\begin{frame}[plain,fragile]{Vremenski oblici}
+
+    \begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/Plots/ForSafeKeeping.pdf}
+        
+    \end{figure}
+    
+
+\end{frame}
+
+\begin{frame}{Prenaponska zaštita}
+    
+\begin{figure}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/PDFs/Protection.pdf}
+        
+    \end{figure}
+    
+\end{frame}
+
+\section{Merenje struje i napona}
+
+\begin{frame}{Merne nesigurnosti i drift senzora}
+    \begin{columns}
+
+    \begin{column}{0.5\textwidth}
+        \emph{Napon}
+    \begin{itemize}
+        \item Napon se skalira sa $\frac{1}{11}$ kako bi mogao da se predstavi mikrokontroleru
+        \item Zener dioda od 3V0 ugrađena je kao zaštita od prenapona i tranzienata
+        \item Zbog male količine šuma signal je lako filtriran
+    \end{itemize}
+    \end{column}
+
+    \begin{column}{0.5\textwidth}  %%<--- here
+        \emph{Struja}
+        \begin{itemize}
+            \item Korišćeni Hall effect senzori
+            \item Prednost veoma male otpornosti 
+            \item Relativno jednostavni za nabavku
+            \item Mane... brojne
+        \end{itemize}
+    \end{column}
+    \end{columns}
+    
+\end{frame}
+
+
+\begin{frame}{Kako (ne)meriti struju}
+    \begin{itemize}
+        \item Za potrebe rada korišćeni su izvori male snage, a time i male struje reda veličine 10-100mA.
+        \item Korišćeni struni senzor je bidirekcioni sa max. strujom od 5A
+        \item Osetljivost senzora je $185\frac{\mathrm{mV}}{\mathrm{A}}$
+        \item Konvertovano $0.185\frac{\mathrm{mV}}{\mathrm{mA}}$
+        \item U startu nije sjajno, ali merljivo
+        \item I tu dolazi do problema...
+    \end{itemize}    
+    
+\end{frame}
+
+\begin{frame}{Šum merenja}
+    \begin{center}
+        $V_{NOISE(PP)} = 21\mathrm{mV}$
+        
+
+        \vfill
+
+
+        $I_{NOISE(PP)} = \frac{V_{NOISE(PP)}}{R_{sens}} = \frac{21\mathrm{mV}}{185\frac{\mathrm{mV}}{\mathrm{A}}} \approx 113\mathrm{mA}$
+
+
+        \vfill
+
+
+        Ali se se nakon digitalnog filtriranja signal doveo u korisno stanje...
+    \end{center}
+    
+\end{frame}
+
+
+\begin{frame}{Temperaturna zavisnost}
+    \begin{center}
+        Uzevši u obzir datum izrade zajedno sa
+
+
+        \vfill
+
+        $\Delta V_{OUT(Q)} = -0.26\frac{\mathrm{mV}}{\mathrm{^{\circ}C}}$
+
+
+        \vfill
+
+
+        $I_{DRIFT} = \frac{\Delta V_{OUT(Q)}}{R_{sens}} = \frac{-0.26\frac{\mathrm{mV}}{\mathrm{^{\circ}C}}}{185\frac{\mathrm{mV}}{\mathrm{A}}} \approx -1.4\frac{\mathrm{mA}}{\mathrm{^{\circ}C}}$
+        
+
+        \vfill
+
+
+        Merenja na kraju su kvalitativnog doprinosa
+
+    \end{center}
+\end{frame}
+
+\section{Digtalna obrada i upravljanje}
+
+\begin{frame}{Prikupljanje napona}
+    \begin{itemize}
+        \item Konvertor mora da bude ugašen tokom merenja
+        \item Kako bi se naponi koji opisuju struje i napone ulaza i izlaza MPPT-a uveli u digitalni sistem, potrebno je da prođe 4 vremena konverzije
+        \item Teoretsko vreme konverzije jednog odbirka na korišćenom mikrokontroleru je $\frac{25}{5\mathrm{MHz}} = 5\mathrm{\mu s}$
+        \item Vreme za 4 konverzije bibliotekom proizvođača - $200\mathrm{\mu s}$
+        \item Nakon optimizacije - $35\mathrm{\mu s}$
+        \item Jedan ciklus konvertora traje $10\mathrm{\mu s}$
+    \end{itemize}
+    
+\end{frame}
+
+\begin{frame}{Digitalni filter}
+    Primenjen je filtar propusnik niskih učestanosti
+
+    \vfill
+
+    \begin{center}
+        $y[n] = (1-\alpha)y[n-1] + \alpha x[n]$
+    \end{center}
+
+    \vfill
+
+    Nakon bilinearne transformacije, u s domenu
+
+    \vfill
+
+    \begin{center}
+        $H_{digital} = \frac{\frac{s}{2*10^2}+1}{s+1}$
+    \end{center}
+
+    \vfill
+
+    Sa graničnom učestanošću $f_{pass(digital)} = \frac{-Re(s_p)}{2\pi} \approx 0.15\mathrm{Hz}$
+
+    Kojom se nameće dinamika sistema
+    
+
+    
+
+\end{frame}
+
+\section{Algoritam}
+
+\begin{frame}{Hill Climber}
+    Hill Climber je jedan od brojnih algoritama koji se koriste u implementacijama MPPT-a.
+    Zahteva par uslova kako bi konvergirao do tačke maksimalne snage.
+
+    \bigskip
+
+    Da je funkcija $P_{out(D)}$:
+
+    \begin{itemize}
+        \item Neprekidna
+        \item  Bitonična 
+        \item Ima maksimum
+        \item I u ovom slučaju sporo promenljiva
+    \end{itemize}
+
+    Ove uslove zadovoljavaju sve funkcije koje su korišćene u eksperimentima, kao i najveći broj realnih slučajeva.
+
+    
+
+\end{frame}
+
+
+\begin{frame}[plain]
+
+\begin{center}
+\begin{figure}
+    \includegraphics[height=0.95\paperheight]{Screenshot_2026-12-23_03-42-22.png}
+\end{figure}      
+\end{center}
+    
+
+\end{frame}
+
+\section{Eksperimentalna analiza}
+
+\begin{frame}{Eksperiment 1 - postavka}
+
+Na ulaz MPPT postavljeno je laboratorijsko napajanje kome su ograničeni izlani napon $V_{lab(MAX)} = 2\mathrm{V}$ i izlazna struja $I_{lab(MAX)} = 400\mathrm{mA}$.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 10\mathrm{\Omega}$.
+
+
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment1.pdf}
+\end{figure}
+
+Maksimalna snaga koju izvor može da preda je $V_{lab(MAX)} * I_{lab(MAX)} = 800\mathrm{mW}$.
+Kako je procenjena struja dovoljno velika, za ovaj ekperiment se može verovati očitavanju strjnog senzora, pa se i merenje snage uzima kao tačno.
+    
+\end{frame}
+
+
+\begin{frame}{Eksperimet 1 - Rezultati}
+
+\begin{figure}[H]
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r5s.pdf}
+        \caption{korak 5\%}
+        \label{plot:exp1A}
+    \end{subfigure}
+    
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/Plog2v400ma10r2s.pdf}
+        \caption{korak 2\%}
+        \label{plot:exp1B}
+    \end{subfigure}
+
+\end{figure}
+
+
+\end{frame}
+
+\begin{frame}{Eksperiment 2 - Postavka}
+    Na ulaz MPPT postavljeno je laboratorijsko napajanje napona $V_{lab} = 4\mathrm{V}$ sa redno povezanim otpornikom $R_s = 20\mathrm{\Omega}$.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 100\mathrm{\Omega}$.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment2.pdf}
+\end{figure}
+
+\begin{center}
+    $ P_{MAX} = \frac{V_{lab}}{4R_s} = 200\mathrm{mW}$
+\end{center}
+
+\end{frame}
+
+
+\begin{frame}{Eksperiment 2 - Rezultati}
+
+\begin{figure}[H]
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel5s.pdf}
+        \caption{korak 5\%}
+        \label{plot:exp2A}
+    \end{subfigure}
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogFakePanel.pdf}
+        \caption{korak 2\%}
+        \label{plot:exp2B}
+    \end{subfigure}
+
+    \caption{Postavka 2}
+\end{figure}
+    
+\end{frame}
+
+\begin{frame}{Eksperiment 3 - Postavka}
+Kako bi se maksimalno iskoristilo dostupno svetlo sijalice, prekrivena je reflektorom od aluminijumske folije.
+ Sijalica i solarna ćelija se nalaze na rastojanju od 5cm.
+Opterećenje MPPT-a predstavlja otpornik od $R_p = 100\mathrm{\Omega}$.
+
+
+\begin{figure}[H]
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/PDFs/experiment3.pdf}
+        \caption{Električna šema}
+\end{figure}
+
+\end{frame}
+
+\begin{frame}{Eksperiment 3 - Postavka}
+ 
+    \begin{figure}
+        \centering
+        \includegraphics[width=0.7\textwidth]{Resources/experimentPicture.png}
+        \caption{Slika praktične postavke}
+    \end{figure}
+
+Maksimalna snaga solarne ćelije iznosi $P_{solar(MAX)} = 639\mathrm{mW}$
+
+    
+\end{frame}
+
+\begin{frame}{Eksperiment 3 - Rezultati}
+
+    \begin{figure}[H]
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel5s.pdf}
+        \caption{korak 5\%}
+    \end{subfigure}
+
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Resources/MPPT/PlogPanel2s.pdf}
+        \caption{korak 2\%}
+    \end{subfigure}
+\end{figure}
+
+
+\end{frame}
+
+\begin{frame}{Rezultati eksperimenata}
+
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 10s & 626mW & 6.62\% & -12.5\%\\
+        \hline
+        2\% & 23s & 679mW & 1.84\% & -12.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+    
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 12s & 224mW & 5.73\% & +12\%\\
+        \hline
+        2\% & 66s & 251mW & 5.94\% & +25.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        korak & $t_{settle}$ & $P_{avg}$ & $P_{ripple}$ & $P_{err}$\\
+        \hline
+        5\% & 12s & 722mW & 12.68\% & +12.8\%\\
+        \hline
+        2\% & 32s & 617mW & 6.39\% & -3.5\%\\
+        \hline
+
+    \end{tabular}
+\end{center}
+\end{frame}
+
+
+
+
+\end{document}
+

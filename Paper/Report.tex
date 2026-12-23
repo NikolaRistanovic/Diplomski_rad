@@ -118,7 +118,7 @@
     \begin{flushright} % Околина поравнава текст уз десну ивицу. 
         Mentor: \\
         Dr Predrag Pejović \\ 
-        redovni profesor
+        Redovni profesor
     \end{flushright}
 \end{minipage}
 
@@ -180,10 +180,10 @@
 
 \section{Uvod}
 
-Sa idejom povećanja efikasnosti sistema koji se danas koriste, pojvljuje se potreba za optimizacijom ekstrakcije korisne snage 
+Sa idejom povećanja efikasnosti sistema koji se danas koriste, pojavljuje se potreba za optimizacijom ekstrakcije korisne snage 
 iz izvora razlizličitog tipa, nezavisno od toga kako izvor stvara električnu energiju. Svaki izvor u kontinuitetu može 
-proizvesti konačnu veliku snagu, isporučena snaga varira u zavisnosti od oklonosti u kojima se izvor nalazi, kao i od sampog potrošačakoji crpi snagu sa izvora.
-Svaki izvor ima karakterističnu funkciju koja opisuje zavisnost izlaznog napona od izlazne struje, i na osnovu nje se moze uočiti takča u kojoj izvor prekidanje
+proizvesti konačnu veliku snagu, koja varira u zavisnosti od oklonosti u kojima se izvor nalazi, kao i od samog potrošača koji crpi snagu sa izvora.
+Svaki izvor ima karakterističnu funkciju koja opisuje zavisnost izlaznog napona od izlazne struje, i na osnovu nje se moze uočiti takča u kojoj izvor predaje
 najveću moguću snagu potrošaču.
 
 \vspace{0.5cm}
@@ -196,7 +196,7 @@ Ovaj uređaj se, prevedeno sa engleskog jezika, naziva ``tragač tačke maksimal
 
 \vspace{0.5cm}
 
-U ovom radu izložen je pokušaj iplementacije MPPT-a na topologiji boost konvertora sa jednim prekidačem, kojim se upravlja pomoću mikrokontrolera.
+U ovom radu izložen je pokušaj implementacije MPPT-a na topologiji boost konvertora sa jednim prekidačem, kojim se upravlja pomoću mikrokontrolera.
 
 Algoritam za pronalaženje snage koji je implementiran pod nazivom ``Hill Climber'', ima podesiv korak kojim traži maksimalnu snagu,
  kao što je to urađeno u referentnom radu\cite{lazarevic}.
@@ -324,7 +324,7 @@ sa gledišta drejna prividni $R_{ds}$ MOSFET-a bi se značajno povećao, budući
 Imajući ovo u vidu $CS$ je povezan kratko sa $V_s$ i time je strujna zaštita onesposobljena.
 
 
-Vrednost gate otpornika $R_3$ je određena bez nekog dobrog razloga i eventualno bi trebalo da se poveća,
+Vrednost gate otpornika $R_3$ je određena tako da zadovoljava jednačinu \ref{eq:rser} i eventualno bi trebalo da se poveća,
 kako bi se smanjio Q faktor sprege driver-gate, budući da trenuci prekidanja proizvode izražen \textit{"Ground bounce"} 
 čak i kada je drejn MOSFET-a rasterećen.
 
@@ -532,7 +532,7 @@ Skaliranje napona na nivo kompatibilan sa AD konvertorom mikrokontrolera je impl
 naponskim razdelnikom, zajedno sa kondenzatorom i zener diodom, radi zaštite od tranzijenata i 
 uklanjanje visokofrekventnog šuma.
 
-Pod pretpostavkom da je napon ispod maksimalnog dozvoljenog
+Pod pretpostavkom da je napon ispod maksimalnog dozvoljenog za AD konvertor mikrokontrolera
 
 \begin{equation}
     V_{max} = \frac{R_4 + R_5}{R_5}V_{zener} = \frac{10\unit{k\Omega} + 1\unit{k\Omega}}{1\unit{k\Omega}}3\unit{V} = 33\unit{V}
@@ -637,7 +637,7 @@ ali kako ta činjenica ne utiče na dinamiku sistema, neće se dalje razmatrati.
 \label{sec:solar}
 
 Za potrebe eksperimentalne analize sistema izmerena je solarna ćelija nazivnih karakteristika 
-napona otvorenog kola $V_{oc}$ i struje kratkog spoja $I_{sc}$, pri dnevnom svetlu.
+napona otvorenog kola $V_{oc}$ i struje kratkog spoja $I_{sc}$, pri dnevnom svetlu:
 
 \begin{equation}
     V_{oc} = 4\unit{V}
@@ -778,7 +778,7 @@ Ovaj proces ima fiksno trajanje od
 \begin{equation}
     t_{sample} \approx 35\unit{\mu s}
 \end{equation}
-što je zagarantovano sprečavanjem prekida izvršavanja koda.
+što je zagarantovano sprečavanjem prekidanja izvršavanja koda.
 
 Kako se ovo izvršava periodično, u graničnom slučaju kada je MOSFET uključen sve vreme, 
 dolazi se do maksimalne greške koeficienta ispunjenosti, koji se dobija kao
